@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.cache_media/
+.cache_qa/
+.cache_workart/
+Hình 20_11/
+*20_11/
+.DS_Store
+.env
+.env.*

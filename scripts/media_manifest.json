@@ -1,0 +1,320 @@
+{
+  "logo": {
+    "path": "/kdc_logo_orange.webp",
+    "width": 360,
+    "height": 202,
+    "bytes": 14798
+  },
+  "counts": {
+    "photos": 33,
+    "videos": 6,
+    "total": 39
+  },
+  "totalMediaBytes": 21356637,
+  "totalMediaMB": 20.37,
+  "items": [
+    {
+      "id": "photo-01",
+      "type": "photo",
+      "src": "/media/photos/full/photo-01.webp",
+      "thumb": "/media/photos/thumb/photo-01.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "1794579294943_124524912537625126_4149012593935447048_29702fbdbcc6dc8320ac39f2dc2f53b9.jpg"
+    },
+    {
+      "id": "photo-02",
+      "type": "photo",
+      "src": "/media/photos/full/photo-02.webp",
+      "thumb": "/media/photos/thumb/photo-02.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "1794579294976_124524912537625126_4149012593935447048_d70dbbe009bed675fdadca9ab296d101.jpg"
+    },
+    {
+      "id": "photo-03",
+      "type": "photo",
+      "src": "/media/photos/full/photo-03.webp",
+      "thumb": "/media/photos/thumb/photo-03.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "1794579295007_124524912537625126_4149012593935447048_163ebde1d93378e41eae1371c2933d1a.jpg"
+    },
+    {
+      "id": "photo-04",
+      "type": "photo",
+      "src": "/media/photos/full/photo-04.webp",
+      "thumb": "/media/photos/thumb/photo-04.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "1794579295035_124524912537625126_4149012593935447048_9852efe90ef55d3819f7d252bd772755.jpg"
+    },
+    {
+      "id": "photo-06",
+      "type": "photo",
+      "src": "/media/photos/full/photo-06.webp",
+      "thumb": "/media/photos/thumb/photo-06.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "1794579295090_124524912537625126_4149012593935447048_a5db1b1d1bc670bea47f97681527cb9d.jpg"
+    },
+    {
+      "id": "photo-07",
+      "type": "photo",
+      "src": "/media/photos/full/photo-07.webp",
+      "thumb": "/media/photos/thumb/photo-07.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "1794579295116_124524912537625126_4149012593935447048_ec83259a49cfa1cc1526699a0c283998.jpg"
+    },
+    {
+      "id": "photo-08",
+      "type": "photo",
+      "src": "/media/photos/full/photo-08.webp",
+      "thumb": "/media/photos/thumb/photo-08.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "1794579295145_124524912537625126_4149012593935447048_023e220929f0b2e14b57b6dd1b30f1d7.jpg"
+    },
+    {
+      "id": "photo-09",
+      "type": "photo",
+      "src": "/media/photos/full/photo-09.webp",
+      "thumb": "/media/photos/thumb/photo-09.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "1794579295173_124524912537625126_4149012593935447048_132af1d452f0853fb883bdb8fd1aac64.jpg"
+    },
+    {
+      "id": "photo-10",
+      "type": "photo",
+      "src": "/media/photos/full/photo-10.webp",
+      "thumb": "/media/photos/thumb/photo-10.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "1794579295206_124524912537625126_4149012593935447048_d0cf3efe45e07f1e9aa5d4a4829cc20c.jpg"
+    },
+    {
+      "id": "photo-11",
+      "type": "photo",
+      "src": "/media/photos/full/photo-11.webp",
+      "thumb": "/media/photos/thumb/photo-11.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "1794579295228_124524912537625126_4149012593935447048_0777b88abd79cb1d2bac689adff63f4c.jpg"
+    },
+    {
+      "id": "photo-12",
+      "type": "photo",
+      "src": "/media/photos/full/photo-12.webp",
+      "thumb": "/media/photos/thumb/photo-12.webp",
+      "width": 1280,
+      "height": 742,
+      "sourceFilename": "FullSizeRender.heic"
+    },
+    {
+      "id": "photo-13",
+      "type": "photo",
+      "src": "/media/photos/full/photo-13.webp",
+      "thumb": "/media/photos/thumb/photo-13.webp",
+      "width": 1280,
+      "height": 720,
+      "sourceFilename": "IMG20261110073407.jpg"
+    },
+    {
+      "id": "photo-14",
+      "type": "photo",
+      "src": "/media/photos/full/photo-14.webp",
+      "thumb": "/media/photos/thumb/photo-14.webp",
+      "width": 1280,
+      "height": 720,
+      "sourceFilename": "IMG20261110085004.jpg"
+    },
+    {
+      "id": "photo-15",
+      "type": "photo",
+      "src": "/media/photos/full/photo-15.webp",
+      "thumb": "/media/photos/thumb/photo-15.webp",
+      "width": 1280,
+      "height": 720,
+      "sourceFilename": "IMG20261113163332.jpg"
+    },
+    {
+      "id": "photo-18",
+      "type": "photo",
+      "src": "/media/photos/full/photo-18.webp",
+      "thumb": "/media/photos/thumb/photo-18.webp",
+      "width": 1280,
+      "height": 720,
+      "sourceFilename": "IMG_5240.HEIC"
+    },
+    {
+      "id": "photo-19",
+      "type": "photo",
+      "src": "/media/photos/full/photo-19.webp",
+      "thumb": "/media/photos/thumb/photo-19.webp",
+      "width": 1280,
+      "height": 720,
+      "sourceFilename": "IMG_5241.HEIC"
+    },
+    {
+      "id": "photo-22",
+      "type": "photo",
+      "src": "/media/photos/full/photo-22.webp",
+      "thumb": "/media/photos/thumb/photo-22.webp",
+      "width": 1280,
+      "height": 720,
+      "sourceFilename": "IMG_5707.HEIC"
+    },
+    {
+      "id": "photo-24",
+      "type": "photo",
+      "src": "/media/photos/full/photo-24.webp",
+      "thumb": "/media/photos/thumb/photo-24.webp",
+      "width": 1280,
+      "height": 720,
+      "sourceFilename": "IMG_5943.HEIC"
+    },
+    {
+      "id": "photo-25",
+      "type": "photo",
+      "src": "/media/photos/full/photo-25.webp",
+      "thumb": "/media/photos/thumb/photo-25.webp",
+      "width": 1280,
+      "height": 720,
+      "sourceFilename": "IMG_5944.HEIC"
+    },
+    {
+      "id": "photo-26",
+      "type": "photo",
+      "src": "/media/photos/full/photo-26.webp",
+      "thumb": "/media/photos/thumb/photo-26.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "IMG_6007.JPG"
+    },
+    {
+      "id": "photo-27",
+      "type": "photo",
+      "src": "/media/photos/full/photo-27.webp",
+      "thumb": "/media/photos/thumb/photo-27.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "IMG_6014.JPG"
+    },
+    {
+      "id": "photo-28",
+      "type": "photo",
+      "src": "/media/photos/full/photo-28.webp",
+      "thumb": "/media/photos/thumb/photo-28.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "IMG_6024.JPG"
+    },
+    {
+      "id": "photo-29",
+      "type": "photo",
+      "src": "/media/photos/full/photo-29.webp",
+      "thumb": "/media/photos/thumb/photo-29.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "IMG_6035.JPG"
+    },
+    {
+      "id": "photo-30",
+      "type": "photo",
+      "src": "/media/photos/full/photo-30.webp",
+      "thumb": "/media/photos/thumb/photo-30.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "IMG_6036.JPG"
+    },
+    {
+      "id": "photo-31",
+      "type": "photo",
+      "src": "/media/photos/full/photo-31.webp",
+      "thumb": "/media/photos/thumb/photo-31.webp",
+      "width": 1280,
+      "height": 960,
+      "sourceFilename": "IMG_6051.JPG"
+    },
+    {
+      "id": "photo-32",
+      "type": "photo",
+      "src": "/media/photos/full/photo-32.webp",
+      "thumb": "/media/photos/thumb/photo-32.webp",
+      "width": 1280,
+      "height": 848,
+      "sourceFilename": "IMG_9182.jpg"
+    },
+    {
+      "id": "photo-33",
+      "type": "photo",
+      "src": "/media/photos/full/photo-33.webp",
+      "thumb": "/media/photos/thumb/photo-33.webp",
+      "width": 1280,
+      "height": 778,
+      "sourceFilename": "IMG_9185.DNG"
+    },
+    {
+      "id": "video-01",
+      "type": "video",
+      "src": "/media/videos/video-01.mp4",
+      "thumb": "/media/videos/posters/video-01.webp",
+      "width": 720,
+      "height": 406,
+      "durationSec": 33.8,
+      "sourceFilename": "IMG_5599.MOV"
+    },
+    {
+      "id": "video-02",
+      "type": "video",
+      "src": "/media/videos/video-02.mp4",
+      "thumb": "/media/videos/posters/video-02.webp",
+      "width": 720,
+      "height": 406,
+      "durationSec": 35.8,
+      "sourceFilename": "IMG_5600.MOV"
+    },
+    {
+      "id": "video-03",
+      "type": "video",
+      "src": "/media/videos/video-03.mp4",
+      "thumb": "/media/videos/posters/video-03.webp",
+      "width": 720,
+      "height": 406,
+      "durationSec": 42.7,
+      "sourceFilename": "IMG_5601.MOV"
+    },
+    {
+      "id": "video-04",
+      "type": "video",
+      "src": "/media/videos/video-04.mp4",
+      "thumb": "/media/videos/posters/video-04.webp",
+      "width": 720,
+      "height": 406,
+      "durationSec": 34.5,
+      "sourceFilename": "IMG_5656.MOV"
+    },
+    {
+      "id": "video-05",
+      "type": "video",
+      "src": "/media/videos/video-05.mp4",
+      "thumb": "/media/videos/posters/video-05.webp",
+      "width": 720,
+      "height": 406,
+      "durationSec": 12.5,
+      "sourceFilename": "IMG_9077.MOV"
+    },
+    {
+      "id": "video-06",
+      "type": "video",
+      "src": "/media/videos/video-06.mp4",
+      "thumb": "/media/videos/posters/video-06.webp",
+      "width": 720,
+      "height": 406,
+      "durationSec": 9.3,
+      "sourceFilename": "IMG_9184.MOV"
+    }
+  ]
+}

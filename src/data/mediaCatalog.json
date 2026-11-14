@@ -1,0 +1,536 @@
+[
+  {
+    "id": "photo-01",
+    "type": "photo",
+    "src": "/media/photos/full/photo-01.webp",
+    "thumb": "/media/photos/thumb/photo-01.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Các em học sinh tiểu học chăm chú vẽ tranh và tô màu sáp rực rỡ tại bàn học trong lớp.",
+    "tags": [
+      "học sinh tiểu học",
+      "giờ học vẽ",
+      "lớp học"
+    ]
+  },
+  {
+    "id": "photo-02",
+    "type": "photo",
+    "src": "/media/photos/full/photo-02.webp",
+    "thumb": "/media/photos/thumb/photo-02.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Nhóm nữ sinh rạng rỡ tạo dáng chữ V bên chiếc máy tính bảng trong giờ học thực hành nhóm.",
+    "tags": [
+      "học sinh",
+      "thực hành nhóm",
+      "máy tính bảng"
+    ]
+  },
+  {
+    "id": "photo-03",
+    "type": "photo",
+    "src": "/media/photos/full/photo-03.webp",
+    "thumb": "/media/photos/thumb/photo-03.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Các bạn học sinh chăm chú thao tác trên máy tính bảng có logo KDC trong buổi thảo luận trên lớp.",
+    "tags": [
+      "lớp học số",
+      "thảo luận nhóm",
+      "thiết bị KDC"
+    ]
+  },
+  {
+    "id": "photo-04",
+    "type": "photo",
+    "src": "/media/photos/full/photo-04.webp",
+    "thumb": "/media/photos/thumb/photo-04.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Hai học sinh nhỏ mặc áo xanh chăm chỉ vẽ và hoàn thành bài tập trên bàn học ngăn nắp.",
+    "tags": [
+      "học sinh tiểu học",
+      "chăm chỉ học tập",
+      "lớp học"
+    ]
+  },
+  {
+    "id": "photo-06",
+    "type": "photo",
+    "src": "/media/photos/full/photo-06.webp",
+    "thumb": "/media/photos/thumb/photo-06.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Bé gái cài hoa trên tóc cùng bạn tích cực tô màu sáp lên trang vẽ tại lớp học.",
+    "tags": [
+      "học sinh tiểu học",
+      "giờ học vẽ",
+      "tô màu sáng tạo"
+    ]
+  },
+  {
+    "id": "photo-07",
+    "type": "photo",
+    "src": "/media/photos/full/photo-07.webp",
+    "thumb": "/media/photos/thumb/photo-07.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Các em học sinh áo xanh nắn nót từng nét vẽ chân dung trên giấy trong không gian lớp học.",
+    "tags": [
+      "học sinh tiểu học",
+      "tập vẽ",
+      "lớp học"
+    ]
+  },
+  {
+    "id": "photo-08",
+    "type": "photo",
+    "src": "/media/photos/full/photo-08.webp",
+    "thumb": "/media/photos/thumb/photo-08.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Ba nam sinh cùng tập trung theo dõi và thao tác trên chiếc máy tính bảng mang logo KDC.",
+    "tags": [
+      "nam sinh",
+      "học tập số",
+      "thiết bị KDC"
+    ]
+  },
+  {
+    "id": "photo-09",
+    "type": "photo",
+    "src": "/media/photos/full/photo-09.webp",
+    "thumb": "/media/photos/thumb/photo-09.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Nhóm nữ sinh hào hứng tạo dáng tươi vui bên chiếc máy tính bảng trong giờ học kỹ năng số.",
+    "tags": [
+      "học sinh",
+      "máy tính bảng",
+      "giờ học số"
+    ]
+  },
+  {
+    "id": "photo-10",
+    "type": "photo",
+    "src": "/media/photos/full/photo-10.webp",
+    "thumb": "/media/photos/thumb/photo-10.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": true,
+    "caption": "Các em học sinh chăm chú tô màu và hoàn thành bài tập thực hành trên trang giấy tại lớp.",
+    "tags": [
+      "học sinh tiểu học",
+      "thực hành",
+      "lớp học"
+    ]
+  },
+  {
+    "id": "photo-11",
+    "type": "photo",
+    "src": "/media/photos/full/photo-11.webp",
+    "thumb": "/media/photos/thumb/photo-11.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Học sinh tích cực lên bảng phân tích và làm bài tập theo chuyên đề hiển thị trên màn hình chiếu.",
+    "tags": [
+      "thực hành nhóm",
+      "màn hình chiếu",
+      "tiết học"
+    ]
+  },
+  {
+    "id": "photo-12",
+    "type": "photo",
+    "src": "/media/photos/full/photo-12.webp",
+    "thumb": "/media/photos/thumb/photo-12.webp",
+    "width": 1280,
+    "height": 742,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Khoảnh khắc chụp ảnh kỷ niệm đông vui và gắn kết của tập thể lớp học sau buổi học bổ ích.",
+    "tags": [
+      "ảnh tập thể",
+      "lớp học",
+      "kỷ niệm"
+    ]
+  },
+  {
+    "id": "photo-13",
+    "type": "photo",
+    "src": "/media/photos/full/photo-13.webp",
+    "thumb": "/media/photos/thumb/photo-13.webp",
+    "width": 1280,
+    "height": 720,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Nụ cười hồn nhiên và những giây phút trao đổi vui vẻ của các bạn nữ sinh ngay tại bàn học.",
+    "tags": [
+      "nữ sinh",
+      "bàn học",
+      "khoảnh khắc vui"
+    ]
+  },
+  {
+    "id": "photo-14",
+    "type": "photo",
+    "src": "/media/photos/full/photo-14.webp",
+    "thumb": "/media/photos/thumb/photo-14.webp",
+    "width": 1280,
+    "height": 720,
+    "category": "classroom",
+    "featured": true,
+    "caption": "Nhóm học sinh quây quần cùng nhau thao tác và tương tác trực tiếp trên chiếc máy tính bảng thông minh.",
+    "tags": [
+      "làm việc nhóm",
+      "máy tính bảng",
+      "kỹ năng số"
+    ]
+  },
+  {
+    "id": "photo-15",
+    "type": "photo",
+    "src": "/media/photos/full/photo-15.webp",
+    "thumb": "/media/photos/thumb/photo-15.webp",
+    "width": 1280,
+    "height": 720,
+    "category": "classroom",
+    "featured": true,
+    "caption": "Hai bạn học sinh nhí nhảnh ghép tay hình trái tim bên thiết bị học tập trong phòng học sáng sủa.",
+    "tags": [
+      "học sinh",
+      "tạo dáng",
+      "nụ cười"
+    ]
+  },
+  {
+    "id": "photo-18",
+    "type": "photo",
+    "src": "/media/photos/full/photo-18.webp",
+    "thumb": "/media/photos/thumb/photo-18.webp",
+    "width": 1280,
+    "height": 720,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Cả lớp học rộn ràng khi các bạn nhỏ cùng nhau giơ các bức vẽ đầy màu sắc lên khoe.",
+    "tags": [
+      "lớp học",
+      "tranh vẽ",
+      "học sinh vui tươi"
+    ]
+  },
+  {
+    "id": "photo-19",
+    "type": "photo",
+    "src": "/media/photos/full/photo-19.webp",
+    "thumb": "/media/photos/thumb/photo-19.webp",
+    "width": 1280,
+    "height": 720,
+    "category": "classroom",
+    "featured": true,
+    "caption": "Thầy giáo trẻ đeo thẻ dây cam chụp ảnh selfie vui vẻ cùng cả lớp học sinh rạng rỡ.",
+    "tags": [
+      "thầy và trò",
+      "lớp học vui vẻ",
+      "selfie lớp học"
+    ]
+  },
+  {
+    "id": "photo-22",
+    "type": "photo",
+    "src": "/media/photos/full/photo-22.webp",
+    "thumb": "/media/photos/thumb/photo-22.webp",
+    "width": 1280,
+    "height": 720,
+    "category": "tribute",
+    "featured": true,
+    "caption": "Chân dung nụ cười rạng rỡ, chan chứa niềm vui của hai cô trò trong ngày hội kỷ niệm.",
+    "tags": [
+      "nụ cười tri ân",
+      "cô trò",
+      "kỷ niệm"
+    ]
+  },
+  {
+    "id": "photo-24",
+    "type": "photo",
+    "src": "/media/photos/full/photo-24.webp",
+    "thumb": "/media/photos/thumb/photo-24.webp",
+    "width": 1280,
+    "height": 720,
+    "category": "classroom",
+    "featured": true,
+    "caption": "Không gian lớp học ngập tràn sắc màu khi các bạn nhỏ đồng loạt khoe thiệp vẽ trên bàn.",
+    "tags": [
+      "lớp học",
+      "trang trí thiệp",
+      "học sinh"
+    ]
+  },
+  {
+    "id": "photo-25",
+    "type": "photo",
+    "src": "/media/photos/full/photo-25.webp",
+    "thumb": "/media/photos/thumb/photo-25.webp",
+    "width": 1280,
+    "height": 720,
+    "category": "tribute",
+    "featured": true,
+    "caption": "Các em học sinh tiểu học rạng rỡ giơ cao những tấm thiệp chúc mừng tự vẽ tri ân thầy cô trong lớp học.",
+    "tags": [
+      "thiệp chúc mừng",
+      "tri ân thầy cô",
+      "học sinh tiểu học"
+    ]
+  },
+  {
+    "id": "photo-26",
+    "type": "photo",
+    "src": "/media/photos/full/photo-26.webp",
+    "thumb": "/media/photos/thumb/photo-26.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": true,
+    "caption": "Nhóm học sinh hào hứng cùng nhau thao tác và khoe kết quả bài học trên máy tính bảng trong giờ học.",
+    "tags": [
+      "máy tính bảng",
+      "thảo luận nhóm",
+      "học sinh"
+    ]
+  },
+  {
+    "id": "photo-27",
+    "type": "photo",
+    "src": "/media/photos/full/photo-27.webp",
+    "thumb": "/media/photos/thumb/photo-27.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Không khí lớp học sôi nổi khi học sinh thuyết trình hoạt động gấp thuyền trước màn hình chiếu và cả lớp.",
+    "tags": [
+      "thuyết trình",
+      "hoạt động lớp học",
+      "tiết học số"
+    ]
+  },
+  {
+    "id": "photo-28",
+    "type": "photo",
+    "src": "/media/photos/full/photo-28.webp",
+    "thumb": "/media/photos/thumb/photo-28.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Toàn cảnh lớp học tràn đầy năng lượng với các bạn học sinh tích cực giơ tay tham gia hoạt động chung.",
+    "tags": [
+      "toàn cảnh lớp học",
+      "tương tác sôi nổi",
+      "học sinh"
+    ]
+  },
+  {
+    "id": "photo-29",
+    "type": "photo",
+    "src": "/media/photos/full/photo-29.webp",
+    "thumb": "/media/photos/thumb/photo-29.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": true,
+    "caption": "Nụ cười sảng khoái và khoảnh khắc vui tươi của các bạn học sinh bên chiếc máy tính bảng trong giờ học.",
+    "tags": [
+      "nụ cười học trò",
+      "máy tính bảng",
+      "giờ học vui"
+    ]
+  },
+  {
+    "id": "photo-30",
+    "type": "photo",
+    "src": "/media/photos/full/photo-30.webp",
+    "thumb": "/media/photos/thumb/photo-30.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Ba bạn học sinh chăm chú theo dõi và thảo luận nội dung thực hành trên màn hình máy tính xách tay.",
+    "tags": [
+      "thực hành máy tính",
+      "thảo luận nhóm",
+      "học sinh"
+    ]
+  },
+  {
+    "id": "photo-31",
+    "type": "photo",
+    "src": "/media/photos/full/photo-31.webp",
+    "thumb": "/media/photos/thumb/photo-31.webp",
+    "width": 1280,
+    "height": 960,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Hai học sinh rạng rỡ khoe kết quả thực hành trên máy tính bảng với biểu cảm đầy phấn khởi và tự tin.",
+    "tags": [
+      "máy tính bảng",
+      "kết quả học tập",
+      "học sinh"
+    ]
+  },
+  {
+    "id": "photo-32",
+    "type": "photo",
+    "src": "/media/photos/full/photo-32.webp",
+    "thumb": "/media/photos/thumb/photo-32.webp",
+    "width": 1280,
+    "height": 848,
+    "category": "kdc-imprint",
+    "featured": true,
+    "caption": "Cô giáo trong màu áo cam KDC rạng rỡ chụp ảnh kỷ niệm ấm áp cùng đông đảo học sinh cuối buổi học.",
+    "tags": [
+      "áo cam KDC",
+      "kỷ niệm thầy trò",
+      "tập thể lớp"
+    ]
+  },
+  {
+    "id": "photo-33",
+    "type": "photo",
+    "src": "/media/photos/full/photo-33.webp",
+    "thumb": "/media/photos/thumb/photo-33.webp",
+    "width": 1280,
+    "height": 778,
+    "category": "kdc-imprint",
+    "featured": false,
+    "caption": "Cô giáo trong sắc áo cam KDC rạng rỡ chụp ảnh lưu niệm cùng tập thể học sinh trong lớp học.",
+    "tags": [
+      "giáo viên áo cam",
+      "kỷ niệm lớp học",
+      "tập thể học sinh"
+    ]
+  },
+  {
+    "id": "video-01",
+    "type": "video",
+    "src": "/media/videos/video-01.mp4",
+    "thumb": "/media/videos/posters/video-01.webp",
+    "width": 720,
+    "height": 406,
+    "durationSec": 33.8,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Các em học sinh tiểu học ngồi ngay ngắn tại bàn gỗ trong giờ học kỹ năng số rực sáng ánh đèn.",
+    "tags": [
+      "lớp học tiểu học",
+      "giờ học",
+      "học sinh"
+    ]
+  },
+  {
+    "id": "video-02",
+    "type": "video",
+    "src": "/media/videos/video-02.mp4",
+    "thumb": "/media/videos/posters/video-02.webp",
+    "width": 720,
+    "height": 406,
+    "durationSec": 35.8,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Các bạn nhỏ chăm chú theo dõi bài giảng và hào hứng tham gia hoạt động tương tác ngay tại lớp.",
+    "tags": [
+      "lớp học tiểu học",
+      "hoạt động tương tác",
+      "học sinh chăm chú"
+    ]
+  },
+  {
+    "id": "video-03",
+    "type": "video",
+    "src": "/media/videos/video-03.mp4",
+    "thumb": "/media/videos/posters/video-03.webp",
+    "width": 720,
+    "height": 406,
+    "durationSec": 42.7,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Học sinh ngồi ngay ngắn trên những dãy bàn gỗ, hướng ánh mắt chăm chú về phía trước lớp học.",
+    "tags": [
+      "học sinh tiểu học",
+      "tiết học",
+      "không gian lớp học"
+    ]
+  },
+  {
+    "id": "video-04",
+    "type": "video",
+    "src": "/media/videos/video-04.mp4",
+    "thumb": "/media/videos/posters/video-04.webp",
+    "width": 720,
+    "height": 406,
+    "durationSec": 34.5,
+    "category": "classroom",
+    "featured": false,
+    "caption": "Cô giáo đứng quan sát lớp học rực rỡ cờ hoa cùng dòng khẩu hiệu lớp học hạnh phúc ấm áp.",
+    "tags": [
+      "lớp học hạnh phúc",
+      "tiểu học",
+      "tiết học vui vẻ"
+    ]
+  },
+  {
+    "id": "video-05",
+    "type": "video",
+    "src": "/media/videos/video-05.mp4",
+    "thumb": "/media/videos/posters/video-05.webp",
+    "width": 720,
+    "height": 406,
+    "durationSec": 12.5,
+    "category": "kdc-imprint",
+    "featured": true,
+    "caption": "Cô giáo diện áo cam KDC nổi bật giữa tập thể học sinh thân thương trong buổi chụp ảnh kỷ niệm.",
+    "tags": [
+      "đồng phục áo cam",
+      "kỷ niệm thầy trò",
+      "tập thể lớp"
+    ]
+  },
+  {
+    "id": "video-06",
+    "type": "video",
+    "src": "/media/videos/video-06.mp4",
+    "thumb": "/media/videos/posters/video-06.webp",
+    "width": 720,
+    "height": 406,
+    "durationSec": 9.3,
+    "category": "kdc-imprint",
+    "featured": true,
+    "caption": "Khoảnh khắc gắn kết vui tươi của cô giáo áo cam KDC cùng các bạn học sinh tạo dáng hình trái tim.",
+    "tags": [
+      "giáo viên áo cam",
+      "tạo dáng trái tim",
+      "kỷ niệm lớp học"
+    ]
+  }
+]
