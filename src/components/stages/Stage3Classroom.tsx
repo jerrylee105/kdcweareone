@@ -221,20 +221,20 @@ export function Stage3Classroom({
         </div>
       </div>
 
-      {/* Gallery hình ảnh và video dạng Hero Slide căn giữa trang */}
+      {/* Gallery hình ảnh và video dạng Hero Slide x1.5 cân vị trí hướng lên vùng trần lớp học */}
       {showGalleryPanel && currentItem && (
-        <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center px-2 sm:px-6">
+        <div className="pointer-events-none absolute inset-x-0 top-[112px] sm:top-[clamp(148px,calc(47dvh-229px),285px)] z-30 flex flex-col items-center px-2 sm:px-6">
           <div
             data-stage3-gallery-panel="true"
-            className="pointer-events-auto flex flex-col items-center w-full max-w-4xl"
+            className="pointer-events-auto flex flex-col items-center w-full max-w-[1320px]"
           >
             {/* Thanh điều khiển phía trên: bộ đếm slide + nút kết thúc nhanh */}
-            <div className="kdc-stage3-pop mb-1.5 sm:mb-2.5 flex items-center justify-between gap-2 w-full max-w-2xl rounded-full border-2 border-slate-900 bg-[#FFFDF8]/95 backdrop-blur-md px-2.5 py-1 sm:px-4 sm:py-1.5 shadow-[0_4px_0_#1E293B]">
+            <div className="kdc-stage3-pop mb-1.5 sm:mb-2.5 lg:mb-3 flex items-center justify-between gap-2 w-full max-w-2xl lg:max-w-3xl rounded-full border-2 border-slate-900 bg-[#FFFDF8]/95 backdrop-blur-md px-2.5 py-1 sm:px-4 sm:py-1.5 lg:px-5 shadow-[0_4px_0_#1E293B]">
               <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <span className="inline-flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-full bg-[#F4702F] text-white border border-slate-900 shadow-xs">
+                <span className="inline-flex h-6 w-6 sm:h-7 sm:w-7 lg:h-8 lg:w-8 shrink-0 items-center justify-center rounded-full bg-[#F4702F] text-white border border-slate-900 shadow-xs">
                   <Images className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
                 </span>
-                <p className="text-[11px] sm:text-xs font-black text-slate-900 whitespace-nowrap">
+                <p className="text-[11px] sm:text-xs lg:text-sm font-black text-slate-900 whitespace-nowrap">
                   <span className="hidden sm:inline">Khoảnh khắc lớp học • </span>
                   <span className="tabular-nums">
                     {safeIndex + 1} / {classroomMedia.length}
@@ -248,7 +248,7 @@ export function Stage3Classroom({
                 data-stage3-close-gallery="true"
                 onClick={handleCloseGallery}
                 aria-label="Kết thúc nhanh"
-                className="inline-flex items-center gap-1 rounded-full border-2 border-slate-900 bg-[#F4702F] hover:bg-[#EA580C] px-2.5 sm:px-3.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-black text-white whitespace-nowrap shadow-[0_2px_0_#1E293B] active:translate-y-0.5 cursor-pointer transition-all"
+                className="inline-flex items-center gap-1 rounded-full border-2 border-slate-900 bg-[#F4702F] hover:bg-[#EA580C] px-2.5 sm:px-3.5 lg:px-4 py-0.5 sm:py-1 text-[11px] sm:text-xs lg:text-sm font-black text-white whitespace-nowrap shadow-[0_2px_0_#1E293B] active:translate-y-0.5 cursor-pointer transition-all"
               >
                 <span>Kết thúc nhanh</span>
                 <FastForward className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
@@ -256,14 +256,14 @@ export function Stage3Classroom({
             </div>
 
             {/* Hàng Hero Slide: Nút trái + Hình bên trái + Hình trung tâm + Hình bên phải + Nút phải */}
-            <div className="kdc-stage3-pop flex items-center justify-center gap-1.5 sm:gap-3.5 w-full">
+            <div className="kdc-stage3-pop flex items-center justify-center gap-1.5 sm:gap-2 lg:gap-2.5 xl:gap-4 2xl:gap-5 w-full">
             <button
               type="button"
               data-stage3-slide-prev="true"
               onClick={handlePrevSlide}
               disabled={safeIndex === 0}
               aria-label="Ảnh trước"
-              className="inline-flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border-2 border-slate-900 bg-white text-slate-900 shadow-[0_3px_0_#1E293B] transition hover:bg-orange-50 active:translate-y-0.5 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed disabled:active:translate-y-0"
+              className="inline-flex h-9 w-9 sm:h-10 sm:w-10 lg:h-12 lg:w-12 2xl:h-[52px] 2xl:w-[52px] shrink-0 items-center justify-center rounded-full border-2 border-slate-900 bg-white text-slate-900 shadow-[0_3px_0_#1E293B] transition hover:bg-orange-50 active:translate-y-0.5 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed disabled:active:translate-y-0"
             >
               <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" aria-hidden="true" />
             </button>
@@ -271,7 +271,7 @@ export function Stage3Classroom({
             {/* Hình xem trước bên trái */}
             <div
               data-stage3-slide-side="left"
-              className="w-[50px] h-[82px] sm:w-[156px] sm:h-[120px] lg:w-[180px] lg:h-[136px] shrink-0"
+              className="w-[72px] h-[96px] sm:w-[96px] sm:h-[76px] md:w-[104px] md:h-[80px] lg:w-[144px] lg:h-[110px] xl:w-[236px] xl:h-[178px] 2xl:w-[270px] 2xl:h-[204px] shrink-0"
             >
               {prevItem ? (
                 <button
@@ -311,7 +311,7 @@ export function Stage3Classroom({
             <div
               data-stage3-slide-center="true"
               data-slide-index={safeIndex}
-              className="relative w-[202px] h-[142px] sm:w-[336px] sm:h-[212px] lg:w-[368px] lg:h-[226px] shrink-0 overflow-hidden rounded-2xl border-[3px] border-slate-900 bg-slate-950 shadow-[0_10px_24px_rgba(15,23,42,0.42)]"
+              className="relative w-[220px] h-[156px] sm:w-[340px] sm:h-[214px] md:w-[416px] md:h-[262px] lg:w-[552px] lg:h-[340px] max-h-[38dvh] shrink-0 overflow-hidden rounded-2xl border-[3px] border-slate-900 bg-slate-950 shadow-[0_10px_24px_rgba(15,23,42,0.42)]"
             >
               {currentItem.type === 'video' ? (
                 <video
@@ -347,7 +347,7 @@ export function Stage3Classroom({
             {/* Hình xem trước bên phải */}
             <div
               data-stage3-slide-side="right"
-              className="w-[50px] h-[82px] sm:w-[156px] sm:h-[120px] lg:w-[180px] lg:h-[136px] shrink-0"
+              className="w-[72px] h-[96px] sm:w-[96px] sm:h-[76px] md:w-[104px] md:h-[80px] lg:w-[144px] lg:h-[110px] xl:w-[236px] xl:h-[178px] 2xl:w-[270px] 2xl:h-[204px] shrink-0"
             >
               {nextItem ? (
                 <button
@@ -388,7 +388,7 @@ export function Stage3Classroom({
               data-stage3-slide-next="true"
               onClick={handleNextSlide}
               aria-label={isLastSlide ? 'Hoàn tất gallery' : 'Ảnh tiếp theo'}
-              className={`inline-flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border-2 border-slate-900 shadow-[0_3px_0_#1E293B] transition active:translate-y-0.5 cursor-pointer ${
+              className={`inline-flex h-9 w-9 sm:h-10 sm:w-10 lg:h-12 lg:w-12 2xl:h-[52px] 2xl:w-[52px] shrink-0 items-center justify-center rounded-full border-2 border-slate-900 shadow-[0_3px_0_#1E293B] transition active:translate-y-0.5 cursor-pointer ${
                 isLastSlide
                   ? 'bg-[#F4702F] hover:bg-[#EA580C] text-white'
                   : 'bg-white hover:bg-orange-50 text-slate-900'

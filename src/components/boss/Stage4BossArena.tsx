@@ -40,61 +40,56 @@ const PRESSURE_MONSTERS: PressureMonster[] = [
   {
     id: 'loi-mon',
     name: 'Quái Vật Lối Mòn',
-    subtitle: 'Áp lực bài giảng cũ kỹ, ngại đổi mới',
     taunt: '"Dạy theo lối cũ cho an toàn, đổi mới làm chi cho vất vả?"',
     counterSkillId: 'sang-tao',
     skillName: 'Sáng tạo',
     skillTagline: 'Tia sáng Đổi mới AI',
     victoryQuote:
-      'AI không thay thế người thầy — chính sự sáng tạo của thầy cô biến AI thành đôi cánh cho từng tiết học!',
+      'Lối mòn dẫu êm ả, nhưng kết quả nhạt nhòa.\nĐổi mới tuy vất vả, ươm mầm những tài hoa.',
     color: '#64748B',
   },
   {
     id: 'nang-mua',
     name: 'Quái Vật Nắng Mưa Đường Xa',
-    subtitle: 'Trưa nắng gắt, chiều mưa rào trên đường đến lớp',
     taunt: '"Đường xa nắng gió thế này, bước chân có chùn lại không?"',
     counterSkillId: 'no-luc',
     skillName: 'Nỗ lực',
     skillTagline: 'Khiên Bền bỉ',
     victoryQuote:
-      'Nắng có rát, mưa có giăng, chỉ cần nhớ ánh mắt háo hức của học trò là người thầy lại vững tay chèo!',
+      'Chân dẫu mỏi trước đường xa nắng gió,\nDạ chẳng chùn vì trò nhỏ chờ mong.',
     color: '#0284C7',
   },
   {
     id: 'bao-cong-nghe',
     name: 'Quái Vật Bão Công Nghệ',
-    subtitle: 'Thiết bị trục trặc, công cụ số thay đổi từng ngày',
     taunt: '"Mạng chập chờn, phần mềm mới liên tục — xoay xở kịp sao?"',
     counterSkillId: 'linh-hoat',
     skillName: 'Linh hoạt',
     skillTagline: 'Sóng Thích ứng Số',
     victoryQuote:
-      'Bình tĩnh làm chủ tình huống: công nghệ có đổi thay từng ngày, bản lĩnh sư phạm vẫn dẫn lối lớp học!',
+      'Mạng dẫu chập chờn, thầy tùy cơ ứng biến.\nPhần mềm dẫu cải tiến, thầy vững bước tiên phong.',
     color: '#06B6D4',
   },
   {
     id: 'bo-ngo',
     name: 'Quái Vật Bỡ Ngỡ Ban Đầu',
-    subtitle: 'Nỗi lo ngày đầu rời giảng đường đứng bục giảng',
     taunt: '"Mới ra trường còn nhiều bỡ ngỡ, liệu có đủ vững vàng?"',
     counterSkillId: 'tin-tuong',
     skillName: 'Tin tưởng',
     skillTagline: 'Ngọn lửa Vững tin',
     victoryQuote:
-      'Ai cũng từng có buổi đứng lớp đầu tiên đầy hồi hộp — tin vào bản thân, mọi bỡ ngỡ sẽ hóa trưởng thành!',
+      'Buổi đầu bỡ ngỡ, ai chẳng hoang mang,\nTự tin đối diện, vững vàng vươn lên.',
     color: '#8B5CF6',
   },
   {
     id: 'qua-tai',
     name: 'Quái Vật Quá Tải Cô Đơn',
-    subtitle: 'Deadline giáo án khuya & áp lực một mình xoay xở',
-    taunt: '"Một mình giữa núi giáo án và lịch dạy, làm sao đi đường dài?"',
+    taunt: '"Giáo án, lịch dạy bủa vây, một thân gánh vác, ai hay nhọc nhằn?"',
     counterSkillId: 'doan-ket',
     skillName: 'Đoàn kết',
     skillTagline: 'Cộng hưởng Sóng Cam KDC',
     victoryQuote:
-      'Ở KDC Education, bạn chưa bao giờ đơn độc — sau mỗi người thầy là cả đại gia đình Sóng Cam sát cánh!',
+      'Thật sự thì ở KDC Education, thầy cô không cần phải nỗ lực một mình —\nsau thầy cô luôn có cả một đại gia đình KDC!\nCùng học, cùng chơi, cùng làm, cùng lớn.',
     color: '#F4702F',
   },
 ];
@@ -355,7 +350,9 @@ export function Stage4BossArena({
   return (
     <section
       aria-label="Đấu trường áp lực — Bấm nút “play” ngay - Thổi bay giới hạn"
-      className="relative w-full max-w-full min-h-full overflow-x-hidden flex flex-col px-3 sm:px-6 pt-12 sm:pt-3 pb-24 text-white bg-slate-950"
+      className={`relative w-full max-w-full min-h-full overflow-x-hidden flex flex-col px-3 sm:px-6 pt-12 sm:pt-3 text-white bg-slate-950 ${
+        !allDefeated ? 'sm:h-full sm:overflow-hidden pb-20 sm:pb-0' : 'pb-24'
+      }`}
     >
       {/* Full-bleed illustrated 2D RPG backdrop */}
       <img
@@ -509,165 +506,172 @@ export function Stage4BossArena({
         </div>
       )}
 
-      {/* Frameless Main Arena & Centered Skill Dock directly on background */}
-      <div className="relative z-10 my-auto w-full max-w-5xl mx-auto flex flex-col gap-3 sm:gap-5 pt-2 sm:pt-4">
-        {!allDefeated ? (
-          <>
-            <div className="relative flex flex-col gap-2.5 sm:gap-4 px-1 sm:px-4">
-              {/* Dynamic Combat Feedback Banner: Wrong-skill alert OR Victory Quote (ABOVE duel row) */}
-              {wrongMessage ? (
-                <div
-                  data-stage4-wrong-feedback="true"
-                  role="status"
-                  aria-live="polite"
-                  className="mx-auto max-w-xl w-full rounded-xl border border-rose-400/65 bg-rose-950/80 px-3.5 py-2 text-center text-xs sm:text-sm font-bold text-rose-100 backdrop-blur-md shadow-lg"
-                >
-                  {wrongMessage}
+      {/* Arena Layout when battling OR Frameless Victory View when all 5 defeated */}
+      {!allDefeated ? (
+        <div className="relative z-10 flex-1 w-full flex flex-col gap-3 sm:block min-h-0 pt-2 sm:pt-0">
+          {/* Top Sky Zone: Emerald Resolution Banner OR Amber Wrong-Skill Alert */}
+          <div
+            data-stage4-sky-info="true"
+            className="mt-2.5 sm:mt-4 w-full max-w-3xl mx-auto px-2 sm:px-4 z-20"
+          >
+            {wrongMessage ? (
+              <div
+                data-stage4-wrong-feedback="true"
+                role="status"
+                aria-live="polite"
+                className="mx-auto max-w-2xl w-full rounded-2xl border-2 border-amber-400/80 bg-amber-950/90 px-4 py-2.5 sm:px-5 sm:py-3 text-center text-sm sm:text-[19px] lg:text-[21px] font-bold text-amber-100 backdrop-blur-md shadow-[0_10px_24px_rgba(245,158,11,0.22)]"
+              >
+                {wrongMessage}
+              </div>
+            ) : lastVictoryQuote ? (
+              <div
+                data-stage4-resolution-banner="true"
+                role="status"
+                aria-live="polite"
+                className="mx-auto max-w-3xl w-full rounded-2xl border-2 border-emerald-400/80 bg-gradient-to-br from-emerald-950/92 via-teal-950/90 to-slate-950/92 px-4 py-2.5 sm:px-6 sm:py-3 shadow-[0_10px_28px_rgba(16,185,129,0.28)] backdrop-blur-md"
+              >
+                <div className="flex items-center justify-center gap-2 text-xs sm:text-[16px] lg:text-[17px] font-extrabold uppercase tracking-wide text-emerald-300">
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-300 shrink-0" />
+                  <span className="truncate">
+                    Hóa giải{' '}
+                    {lastVictoryQuote.monsterName
+                      .replace(/^Quái\s+Vật\s+/i, '')
+                      .toLocaleLowerCase('vi-VN')}{' '}
+                    bằng {lastVictoryQuote.skillName.toLocaleLowerCase('vi-VN')}
+                  </span>
                 </div>
-              ) : lastVictoryQuote ? (
-                <div
-                  data-stage4-resolution-banner="true"
-                  role="status"
-                  aria-live="polite"
-                  className="mx-auto max-w-2xl w-full rounded-xl sm:rounded-2xl border-l-4 border-[#F4702F] border border-amber-300/25 bg-slate-950/75 px-3.5 py-2 sm:px-4 sm:py-2.5 shadow-md backdrop-blur-md"
-                >
-                  <div className="flex items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide text-[#F9AA71]">
-                    <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-300 shrink-0" />
-                    <span className="truncate">
-                      Hóa giải {lastVictoryQuote.monsterName} · {lastVictoryQuote.skillName}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] sm:text-sm font-medium text-amber-50 leading-snug text-center">
-                    “{lastVictoryQuote.quote}”
-                  </p>
-                </div>
-              ) : null}
-
-              {/* Mobile-friendly Monster Taunt Card directly above the duel row */}
-              <div className="sm:hidden rounded-xl bg-slate-950/75 border border-white/15 px-3 py-2 text-center backdrop-blur-sm">
-                <p className="text-[11px] text-slate-200 leading-snug">
-                  {displayMonster.subtitle}
-                </p>
-                <p className="mt-0.5 text-xs italic font-medium text-amber-100 leading-snug">
-                  {displayMonster.taunt}
+                <p className="mt-1 text-sm sm:text-[19px] lg:text-[21px] font-medium text-emerald-50 leading-snug text-center whitespace-pre-line">
+                  “{lastVictoryQuote.quote}”
                 </p>
               </div>
+            ) : null}
+          </div>
 
-              {/* Duel Stage Row: Hero vs Active Monster directly on the glowing arena bridge */}
-              <div
-                data-stage4-duel-row="true"
-                className="relative grid grid-cols-[88px_1fr_98px] sm:grid-cols-[175px_1fr_195px] items-end gap-2 sm:gap-6 min-h-[120px] sm:min-h-[235px]"
-              >
-                {/* KDC TEACHER HERO */}
-                <div className="relative flex flex-col items-center">
-                  <div
-                    className={`relative w-20 h-24 sm:w-40 sm:h-48 flex items-center justify-center ${
-                      beamState !== null ? 'kdc-animate-hero-cast' : 'kdc-animate-float'
-                    }`}
-                  >
-                    {beamState !== null && (
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-1 rounded-full bg-[#F4702F]/35 blur-md animate-pulse pointer-events-none"
-                      />
-                    )}
-                    <img
-                      src={heroSpriteSrc}
-                      alt={gender === 'male' ? 'Thầy giáo KDC Education' : 'Cô giáo KDC Education'}
-                      decoding="async"
-                      draggable={false}
-                      className="relative z-10 w-full h-full object-contain select-none pointer-events-none drop-shadow-[0_12px_16px_rgba(0,0,0,0.55)]"
-                    />
-                  </div>
-                  <div
-                    aria-hidden="true"
-                    className="-mt-1 w-14 sm:w-24 h-2.5 rounded-full bg-black/55 blur-[2px]"
-                  />
-                  <span className="mt-1.5 px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-slate-950/85 border border-[#F4702F]/75 text-[10px] sm:text-xs font-extrabold text-[#FCD1A6] shadow-md whitespace-nowrap">
-                    {gender === 'male' ? 'Thầy KDC' : 'Cô KDC'}
-                  </span>
+          {/* Duel Stage Row anchored directly on top of the cyan laser floor */}
+          <div
+            data-stage4-duel-row="true"
+            className="relative sm:absolute sm:inset-x-0 sm:bottom-[max(118px,calc(23.5%-34px))] z-10 w-full max-w-5xl mx-auto px-1 sm:px-6 grid grid-cols-[88px_1fr_98px] sm:grid-cols-[175px_1fr_195px] items-end gap-2 sm:gap-6 min-h-[120px] sm:min-h-[210px] pointer-events-none"
+          >
+            {/* Monster Intro Speech Bubble anchored right above Monster's head (Crimson/Rose challenger theme) */}
+            <div
+              data-stage4-monster-intro="true"
+              className="col-span-3 mb-2 sm:mb-0 sm:col-span-1 sm:absolute sm:right-6 sm:bottom-[calc(100%+10px)] sm:w-[520px] lg:w-[560px] sm:max-w-[calc(100%-3rem)] z-20"
+            >
+              <div className="relative rounded-2xl border-2 border-rose-400/80 bg-gradient-to-br from-[#2B0B17]/94 via-[#1B0D24]/94 to-slate-950/95 px-4 py-2.5 sm:px-6 sm:py-3.5 text-center backdrop-blur-md shadow-[0_10px_28px_rgba(244,63,94,0.28)]">
+                <div className="text-base sm:text-[20px] lg:text-[21px] font-extrabold uppercase tracking-wider text-rose-300">
+                  {displayMonster.name}
                 </div>
-
-                {/* CENTER TAUNT CARD & ENERGY BEAM */}
-                <div className="relative flex flex-col items-center justify-center text-center min-w-0 px-1 self-center">
-                  {beamState && (
-                    <div
-                      key={beamState.key}
-                      className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col items-center pointer-events-none z-20"
-                    >
-                      <span className="mb-1 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-[#FCD1A6]/70 text-[10px] sm:text-xs font-extrabold text-[#FCD1A6] shadow-md whitespace-nowrap">
-                        {beamState.label}
-                      </span>
-                      <div
-                        className="h-3 sm:h-4 w-full rounded-full kdc-animate-beam shadow-[0_0_26px_rgba(244,112,47,0.95)]"
-                        style={{
-                          background: `linear-gradient(90deg, ${beamState.fromColor}, #FFFFFF, ${beamState.toColor})`,
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  <div className="hidden sm:block rounded-2xl bg-slate-950/75 border border-white/20 px-5 py-3.5 max-w-md w-full backdrop-blur-md shadow-xl">
-                    <div className="text-sm font-extrabold uppercase tracking-wider text-[#F9AA71]">
-                      {displayMonster.name}
-                    </div>
-                    <p className="mt-0.5 text-xs text-slate-200 leading-snug">
-                      {displayMonster.subtitle}
-                    </p>
-                    <p className="mt-1.5 text-sm italic font-medium text-amber-100 leading-snug break-words">
-                      {displayMonster.taunt}
-                    </p>
-                  </div>
-                </div>
-
-                {/* ACTIVE MONSTER */}
-                <div className="relative flex flex-col items-center">
-                  {isImpactingActiveMonster && (
-                    <>
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#F4702F]/60 via-white/75 to-amber-300/60 blur-lg pointer-events-none z-20"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 rounded-full border-4 border-[#F4702F] kdc-animate-burst pointer-events-none z-20"
-                      />
-                    </>
-                  )}
-                  <div
-                    className={`relative w-20 h-20 sm:w-44 sm:h-44 flex items-center justify-center ${
-                      isImpactingActiveMonster
-                        ? 'kdc-animate-recoil'
-                        : 'kdc-animate-monster-wobble'
-                    }`}
-                  >
-                    <img
-                      src={MONSTER_SPRITES[displayMonster.id]}
-                      alt={displayMonster.name}
-                      decoding="async"
-                      draggable={false}
-                      className={`w-full h-full object-contain select-none pointer-events-none ${
-                        isImpactingActiveMonster
-                          ? 'kdc-animate-hit-flash'
-                          : 'drop-shadow-[0_12px_16px_rgba(0,0,0,0.55)]'
-                      }`}
-                    />
-                  </div>
-                  <div
-                    aria-hidden="true"
-                    className="-mt-1 w-14 sm:w-28 h-2.5 rounded-full bg-black/55 blur-[2px]"
-                  />
-                  <span
-                    data-stage4-monster-name="true"
-                    className="mt-1.5 px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-slate-950/85 border border-amber-300/60 text-[10px] sm:text-xs font-extrabold text-[#FCD1A6] shadow-md text-center max-w-[122px] sm:max-w-none leading-tight sm:whitespace-nowrap"
-                  >
-                    {displayMonster.name}
-                  </span>
-                </div>
+                <p className="mt-1 text-sm sm:text-[19px] lg:text-[21px] italic font-medium text-rose-50 leading-snug break-words">
+                  {displayMonster.taunt}
+                </p>
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:block absolute -bottom-2 right-[89px] w-4 h-4 rotate-45 bg-slate-950 border-r-2 border-b-2 border-rose-400/80"
+                />
               </div>
             </div>
 
-            {/* 5 MINIMAL CENTERED SKILL BUTTONS (Badge + Name ONLY, NO tagline, NO hints) */}
+            {/* KDC TEACHER HERO */}
+            <div className="relative flex flex-col items-center">
+              <div
+                className={`relative w-20 h-24 sm:w-40 sm:h-44 2xl:w-44 2xl:h-52 flex items-end justify-center ${
+                  beamState !== null ? 'kdc-animate-hero-cast' : 'kdc-animate-float'
+                }`}
+              >
+                {beamState !== null && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-1 rounded-full bg-[#F4702F]/35 blur-md animate-pulse pointer-events-none"
+                  />
+                )}
+                <img
+                  src={heroSpriteSrc}
+                  alt={gender === 'male' ? 'Thầy giáo KDC Education' : 'Cô giáo KDC Education'}
+                  decoding="async"
+                  draggable={false}
+                  className="relative z-10 w-full h-full object-contain object-bottom select-none pointer-events-none drop-shadow-[0_12px_16px_rgba(0,0,0,0.55)]"
+                />
+              </div>
+              <div
+                aria-hidden="true"
+                className="-mt-1 w-14 sm:w-24 h-2.5 rounded-full bg-black/55 blur-[2px]"
+              />
+              <span className="mt-1.5 px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-slate-950/85 border border-[#F4702F]/75 text-[10px] sm:text-xs font-extrabold text-[#FCD1A6] shadow-md whitespace-nowrap">
+                {gender === 'male' ? 'Thầy KDC' : 'Cô KDC'}
+              </span>
+            </div>
+
+            {/* CENTER ARENA BEAM LANE (free of text overlap) */}
+            <div className="relative self-stretch flex items-center justify-center pb-8 min-w-0 px-1">
+              {beamState && (
+                <div
+                  key={beamState.key}
+                  className="w-full flex flex-col items-center pointer-events-none z-20"
+                >
+                  <span className="mb-1.5 px-3 py-0.5 rounded-full bg-slate-950/90 border border-[#FCD1A6]/75 text-xs sm:text-sm font-extrabold text-[#FCD1A6] shadow-md whitespace-nowrap">
+                    {beamState.label}
+                  </span>
+                  <div
+                    className="h-3.5 sm:h-4 w-full rounded-full kdc-animate-beam shadow-[0_0_26px_rgba(244,112,47,0.95)]"
+                    style={{
+                      background: `linear-gradient(90deg, ${beamState.fromColor}, #FFFFFF, ${beamState.toColor})`,
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* ACTIVE MONSTER */}
+            <div className="relative flex flex-col items-center">
+              {isImpactingActiveMonster && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#F4702F]/60 via-white/75 to-amber-300/60 blur-lg pointer-events-none z-20"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full border-4 border-[#F4702F] kdc-animate-burst pointer-events-none z-20"
+                  />
+                </>
+              )}
+              <div
+                className={`relative w-20 h-20 sm:w-40 sm:h-40 2xl:w-44 2xl:h-48 flex items-end justify-center ${
+                  isImpactingActiveMonster
+                    ? 'kdc-animate-recoil'
+                    : 'kdc-animate-monster-wobble'
+                }`}
+              >
+                <img
+                  src={MONSTER_SPRITES[displayMonster.id]}
+                  alt={displayMonster.name}
+                  decoding="async"
+                  draggable={false}
+                  className={`w-full h-full object-contain object-bottom select-none pointer-events-none ${
+                    isImpactingActiveMonster
+                      ? 'kdc-animate-hit-flash'
+                      : 'drop-shadow-[0_12px_16px_rgba(0,0,0,0.55)]'
+                  }`}
+                />
+              </div>
+              <div
+                aria-hidden="true"
+                className="-mt-1 w-14 sm:w-28 h-2.5 rounded-full bg-black/55 blur-[2px]"
+              />
+              <span
+                data-stage4-monster-name="true"
+                className="mt-1.5 px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-slate-950/85 border border-amber-300/60 text-[10px] sm:text-xs font-extrabold text-[#FCD1A6] shadow-md text-center max-w-[122px] sm:max-w-none leading-tight sm:whitespace-nowrap"
+              >
+                {displayMonster.name}
+              </span>
+            </div>
+          </div>
+
+          {/* 5 SKILLS DOCKED BELOW CYAN LASER FLOOR (above bottom nav) */}
+          <div
+            data-stage4-skill-dock="true"
+            className="sm:absolute sm:inset-x-0 sm:bottom-[48px] xl:bottom-[56px] z-20 w-full px-1 sm:px-6"
+          >
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3 max-w-4xl w-full mx-auto">
               {PRESSURE_MONSTERS.map((monster, idx) => {
                 const meta = SKILL_META[monster.counterSkillId];
@@ -681,32 +685,34 @@ export function Stage4BossArena({
                     type="button"
                     data-stage4-skill={monster.counterSkillId}
                     onClick={() => handleCastSkill(idx)}
-                    className={`group flex flex-row sm:flex-col items-center justify-center gap-2 rounded-2xl px-3 py-2.5 sm:px-3.5 sm:py-3.5 text-center border backdrop-blur-md transition-all cursor-pointer ${isLastOddMobile} ${
+                    className={`group flex flex-row items-center justify-center gap-2 sm:gap-2.5 rounded-2xl px-3 py-2.5 xl:py-3 text-center border backdrop-blur-md transition-all cursor-pointer ${isLastOddMobile} ${
                       isWrong
                         ? 'kdc-animate-shake bg-rose-950/80 border-rose-400 ring-2 ring-rose-400/70 text-rose-100 shadow-lg'
                         : isDefeated
                           ? 'bg-emerald-950/60 border-emerald-400/50 text-emerald-100/90 hover:bg-emerald-900/65'
-                          : 'bg-slate-950/75 border-white/25 hover:border-[#F9AA71] hover:bg-slate-900/90 text-white active:scale-[0.97] shadow-md'
+                          : 'bg-slate-950/80 border-white/25 hover:border-[#F9AA71] hover:bg-slate-900/95 text-white active:scale-[0.97] shadow-md'
                     }`}
                   >
                     <span
-                      className={`inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br ${meta.accentBg} text-white shadow-sm shrink-0`}
+                      className={`inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br ${meta.accentBg} text-white shadow-sm shrink-0`}
                     >
                       <SkillIcon
                         skillId={monster.counterSkillId}
-                        className="w-4 h-4 sm:w-5 sm:h-5"
+                        className="w-4 h-4 sm:w-4.5 sm:h-4.5"
                       />
                     </span>
-                    <span className="text-xs sm:text-sm font-extrabold leading-tight text-center">
+                    <span className="text-xs sm:text-sm font-extrabold leading-tight text-center whitespace-nowrap">
                       {monster.skillName}
                     </span>
                   </button>
                 );
               })}
             </div>
-          </>
-        ) : (
-          /* FRAMELESS VICTORY CELEBRATION VIEW */
+          </div>
+        </div>
+      ) : (
+        <div className="relative z-10 my-auto w-full max-w-5xl mx-auto flex flex-col gap-3 sm:gap-5 pt-2 sm:pt-4">
+          {/* FRAMELESS VICTORY CELEBRATION VIEW */}
           <div className="relative z-10 p-4 sm:p-7 flex flex-col items-center text-center gap-2.5 sm:gap-3.5">
             <div className="relative flex items-center justify-center">
               <div
@@ -718,8 +724,8 @@ export function Stage4BossArena({
                   src={heroSpriteSrc}
                   alt={
                     gender === 'male'
-                      ? 'Thầy giáo Ưu tú KDC Education'
-                      : 'Cô giáo Ưu tú KDC Education'
+                      ? 'Thầy giáo Nâng cao KDC Education'
+                      : 'Cô giáo Nâng cao KDC Education'
                   }
                   decoding="async"
                   draggable={false}
@@ -730,18 +736,19 @@ export function Stage4BossArena({
 
             <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-[#F4702F] via-[#F9AA71] to-amber-400 text-slate-950 text-[11px] sm:text-sm font-extrabold tracking-wide shadow-[0_0_24px_rgba(244,112,47,0.65)]">
               <Award className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-              <span>THĂNG CẤP: GIÁO VIÊN ƯU TÚ KDC EDUCATION</span>
+              <span>THĂNG CẤP: GIÁO VIÊN NÂNG CAO KDC EDUCATION</span>
             </div>
 
-            <h3 className="text-base sm:text-2xl font-extrabold text-white max-w-xl leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
-              Vững Vàng Bản Lĩnh — Bừng Sáng Sóng Cam 20/11!
+            <h3 className="text-base sm:text-2xl font-extrabold text-white max-w-2xl leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+              Vững vàng bản lĩnh - Bừng sáng chuyên môn
             </h3>
 
-            {lastVictoryQuote && (
-              <p className="text-xs sm:text-sm text-amber-100/95 max-w-xl italic bg-slate-950/70 border border-amber-300/30 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 backdrop-blur-md">
-                “{lastVictoryQuote.quote}”
-              </p>
-            )}
+            <p
+              data-stage4-victory-quote="true"
+              className="text-xs sm:text-sm lg:text-base text-amber-100/95 max-w-2xl italic whitespace-pre-line bg-slate-950/70 border border-amber-300/30 rounded-2xl px-3.5 py-2 sm:px-5 sm:py-2.5 backdrop-blur-md"
+            >
+              “{lastVictoryQuote?.quote ?? PRESSURE_MONSTERS[PRESSURE_MONSTERS.length - 1].victoryQuote}”
+            </p>
 
             <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 pt-0.5 sm:pt-1">
               <button
@@ -765,8 +772,8 @@ export function Stage4BossArena({
               )}
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

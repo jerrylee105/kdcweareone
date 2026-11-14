@@ -376,7 +376,28 @@ function writeStorage(key: string, value: string): void {
   }
 }
 
+function checkIsMobileViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.innerWidth < 768 ||
+    (window.innerWidth <= 950 && window.innerHeight <= 500)
+  );
+}
+
 export default function App() {
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    checkIsMobileViewport()
+  );
+
+  useEffect(() => {
+    const syncViewport = () => {
+      setIsMobileViewport(checkIsMobileViewport());
+    };
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    return () => window.removeEventListener('resize', syncViewport);
+  }, []);
+
   // Persistent interactive states
   const [gender, setGender] = useState<GenderRole>(() => readStoredGender());
   const [bossVictory, setBossVictory] = useState<boolean>(() =>
@@ -669,6 +690,7 @@ export default function App() {
         if (
           !isModalOpenRef.current &&
           holdDirectionRef.current === null &&
+          facingRef.current === 'right' &&
           targetProgressRef.current < 0.145 &&
           smoothProgressRef.current >= LETS_GO_RESET_PROGRESS
         ) {
@@ -799,13 +821,7 @@ export default function App() {
 
       holdVirtualScrollYRef.current = window.scrollY;
       holdLastTickRef.current = performance.now();
-      const holdMinProgress =
-        smoothProgressRef.current >= STAGE5_START && direction < 0
-          ? Math.min(
-              Math.max(STAGE5_START + 0.002, targetProgressRef.current),
-              STAGE5_START + 0.005
-            )
-          : 0;
+      const holdMinProgress = 0;
 
       const tick = (now: number) => {
         if (isModalOpenRef.current || holdDirectionRef.current === null) {
@@ -821,7 +837,7 @@ export default function App() {
           document.documentElement.scrollHeight - window.innerHeight
         );
         const minY = holdMinProgress * maxScroll;
-        const deltaY = holdDirectionRef.current * 0.11 * maxScroll * dt;
+        const deltaY = holdDirectionRef.current * 0.055 * maxScroll * dt;
         const nextY = Math.max(
           minY,
           Math.min(maxScroll, holdVirtualScrollYRef.current + deltaY)
@@ -983,23 +999,20 @@ export default function App() {
         smoothProgressRef.current >= STAGE3_START && smoothProgressRef.current < STAGE5_START;
       const inStage5 = smoothProgressRef.current >= STAGE5_START;
       const stepDelta = inStage2
-        ? 0.016
+        ? 0.008
         : inStage3
-          ? 0.025
+          ? 0.0125
           : inStage1
-            ? 0.035
+            ? 0.0175
             : inStage5
-              ? 0.04
-              : 0.065;
+              ? 0.02
+              : 0.0325;
       const now = performance.now();
       const base =
         now - lastStepTimeRef.current < 480
           ? lastStepTargetRef.current
           : targetProgressRef.current;
-      const minFloor =
-        inStage5 && direction < 0
-          ? Math.min(Math.max(STAGE5_START + 0.002, base), STAGE5_START + 0.005)
-          : 0;
+      const minFloor = 0;
       const nextTarget = Math.max(minFloor, clamp01(base + direction * stepDelta));
       scrollToProgress(nextTarget);
       lastStepTimeRef.current = now;
@@ -1064,6 +1077,7 @@ export default function App() {
   }, [inStage2Locked, stage2State.u, stage2State.isCheerPose, soundEnabled]);
 
   const isStage2StarHarvestMusic =
+    !isMobileViewport &&
     !isModalOpen &&
     smoothProgress >= STAGE2_LOCK_START - 0.01 &&
     smoothProgress < STAGE2_LOCK_START + 0.35 * (STAGE2_LOCK_END - STAGE2_LOCK_START);
@@ -1421,6 +1435,19 @@ export default function App() {
 
   const shouldMountStage4 = smoothProgress >= STAGE2_LOCK_END - 0.04;
   const shouldMountStage5 = smoothProgress >= STAGE3_LOCK_END - 0.05;
+
+  if (isMobileViewport) {
+    return (
+      <div
+        data-mobile-blocker="true"
+        className="fixed inset-0 z-[9999] flex min-h-[100dvh] w-full items-center justify-center bg-white px-6 text-center"
+      >
+        <p className="max-w-md text-base font-medium leading-relaxed text-slate-800">
+          Vui lòng truy cập màn hình desktop/laptop để trải nghiệm tốt nhất. Xin cảm ơn
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="relative h-[1400vh] w-full">

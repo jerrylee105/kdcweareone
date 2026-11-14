@@ -56,7 +56,7 @@ export type SkillId = 'sang-tao' | 'no-luc' | 'linh-hoat' | 'tin-tuong' | 'doan-
 export interface PressureMonster {
   id: string;
   name: string;
-  subtitle: string;
+  subtitle?: string;
   taunt: string;
   counterSkillId: SkillId;
   skillName: string;

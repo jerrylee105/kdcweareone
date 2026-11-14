@@ -83,7 +83,7 @@ const STAGE5_STYLES = `
 @media (min-width: 640px) {
   .stage5-balloon-kdc-idle {
     left: 18px;
-    bottom: calc(82px + var(--ascent-lg, 0px));
+    bottom: calc(98px + var(--ascent-lg, 0px));
     width: 138px;
   }
   .stage5-balloon-kdc-finale {
@@ -112,7 +112,7 @@ const STAGE5_STYLES = `
 @media (min-width: 1024px) {
   .stage5-balloon-kdc-idle {
     left: 22px;
-    bottom: calc(86px + var(--ascent-lg, 0px));
+    bottom: calc(102px + var(--ascent-lg, 0px));
     width: 158px;
   }
   .stage5-balloon-kdc-finale {

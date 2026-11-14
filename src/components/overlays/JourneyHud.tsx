@@ -20,7 +20,7 @@ const STATIONS: { id: StageId; label: string }[] = [
   { id: 'stage-0-gate', label: 'Khởi hành' },
   { id: 'stage-1-kdc', label: 'Dấu ấn' },
   { id: 'stage-2-career', label: 'Chuyện nghề' },
-  { id: 'stage-4-boss', label: 'Đấu trường' },
+  { id: 'stage-4-boss', label: 'Rèn luyện' },
   { id: 'stage-3-classroom', label: 'Kỷ niệm' },
   { id: 'stage-5-tribute', label: 'Tri ân' },
 ];
@@ -49,7 +49,7 @@ export function JourneyHud({
 
   const activeStationRef = useRef<HTMLButtonElement | null>(null);
   const prevStageRef = useRef<StageId>(currentStage);
-  const [isHoldingMove, setIsHoldingMove] = useState(false);
+  const [holdingDirection, setHoldingDirection] = useState<1 | -1 | null>(null);
 
   useEffect(() => {
     activeStationRef.current?.scrollIntoView({
@@ -60,18 +60,21 @@ export function JourneyHud({
   }, [currentStage]);
 
   const stopHold = useCallback(() => {
-    setIsHoldingMove(false);
+    setHoldingDirection(null);
     onHoldMoveStop();
   }, [onHoldMoveStop]);
 
-  const startHold = useCallback(() => {
-    setIsHoldingMove(true);
-    onHoldMoveStart(1);
-  }, [onHoldMoveStart]);
+  const startHold = useCallback(
+    (direction: 1 | -1) => {
+      setHoldingDirection(direction);
+      onHoldMoveStart(direction);
+    },
+    [onHoldMoveStart]
+  );
 
   // Đảm bảo thả giữ ngay cả khi nút di chuyển đổi/unmount giữa chặng hoặc con trỏ rời màn hình
   useEffect(() => {
-    if (!isHoldingMove) return;
+    if (holdingDirection === null) return;
 
     const handleGlobalStop = () => {
       stopHold();
@@ -85,24 +88,32 @@ export function JourneyHud({
       window.removeEventListener('pointercancel', handleGlobalStop);
       window.removeEventListener('blur', handleGlobalStop);
     };
-  }, [isHoldingMove, stopHold]);
+  }, [holdingDirection, stopHold]);
 
   useEffect(() => {
     const prevStage = prevStageRef.current;
     prevStageRef.current = currentStage;
-    if (prevStage !== currentStage && currentStage === 'stage-4-boss' && isHoldingMove) {
+    if (
+      prevStage !== currentStage &&
+      currentStage === 'stage-4-boss' &&
+      holdingDirection !== null
+    ) {
       stopHold();
     }
-  }, [currentStage, isHoldingMove, stopHold]);
-
-  useEffect(() => {
-    if (pct >= 100 && isHoldingMove) {
-      stopHold();
-    }
-  }, [pct, isHoldingMove, stopHold]);
+  }, [currentStage, holdingDirection, stopHold]);
 
   const isBossStage = currentStage === 'stage-4-boss';
+  const isAtStart = progress <= 0.0005;
   const isAtEnd = pct >= 100;
+
+  useEffect(() => {
+    if (
+      (holdingDirection === 1 && isAtEnd) ||
+      (holdingDirection === -1 && isAtStart)
+    ) {
+      stopHold();
+    }
+  }, [holdingDirection, isAtEnd, isAtStart, stopHold]);
 
   return (
     <>
@@ -150,7 +161,45 @@ export function JourneyHud({
         </button>
       </div>
 
-      {/* Nút điều khiển đơn "Đi qua ▶" ở góc dưới bên phải */}
+      {/* Nút điều khiển "◀ Đi lại" ở góc dưới bên trái */}
+      <div
+        className={`fixed left-2.5 z-30 select-none ${
+          isBossStage
+            ? 'bottom-10 sm:left-4'
+            : 'bottom-11 sm:left-5 sm:bottom-12'
+        }`}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <button
+          type="button"
+          data-hud-step-back="true"
+          disabled={isAtStart}
+          aria-label="Đi lại trước"
+          title={
+            isAtStart
+              ? 'Đang ở đầu hành trình'
+              : 'Đi lại trước (nhấn hoặc giữ để lùi liên tục)'
+          }
+          onClick={() => onStepMove(-1)}
+          onPointerDown={() => startHold(-1)}
+          onPointerUp={stopHold}
+          onPointerLeave={stopHold}
+          onPointerCancel={stopHold}
+          className={`relative inline-flex touch-none items-center justify-center border-2 border-slate-900 bg-[#F4702F] text-white transition ${
+            isBossStage
+              ? 'h-7 rounded-full px-2.5 text-[11px] font-black shadow-[0_2px_0_#1E293B]'
+              : 'h-10 rounded-xl px-3 text-xs font-extrabold shadow-[0_4px_0_#1E293B] sm:h-11 sm:px-4 sm:text-sm'
+          } ${
+            isAtStart
+              ? 'cursor-default opacity-45'
+              : 'cursor-pointer hover:bg-[#e15f20] active:translate-y-1 active:shadow-none'
+          }`}
+        >
+          <span>◀ Đi lại</span>
+        </button>
+      </div>
+
+      {/* Nút điều khiển "Đi qua ▶" ở góc dưới bên phải */}
       <div
         className={`fixed right-2.5 z-30 select-none ${
           isBossStage
@@ -167,6 +216,7 @@ export function JourneyHud({
         )}
         <button
           type="button"
+          data-hud-step-forward="true"
           disabled={isAtEnd}
           aria-label="Đi qua tiếp"
           title={
@@ -175,7 +225,7 @@ export function JourneyHud({
               : 'Đi qua tiếp (nhấn hoặc giữ để đi liên tục)'
           }
           onClick={() => onStepMove(1)}
-          onPointerDown={startHold}
+          onPointerDown={() => startHold(1)}
           onPointerUp={stopHold}
           onPointerLeave={stopHold}
           onPointerCancel={stopHold}

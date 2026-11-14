@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ComponentType, type Ref } from 'react';
-import { Award, Play } from 'lucide-react';
+import { Award, BookOpen, Camera, MessageSquareQuote, Play } from 'lucide-react';
 import type { MediaItem } from '../../types/newspaper';
 
 export interface Stage1KdcImprintProps {
@@ -274,8 +274,8 @@ interface OrbitGroupSpec {
 const ORBIT_GROUPS: OrbitGroupSpec[] = [
   {
     id: 'left-orbit',
-    anchorClass: 'left-[23%] top-[59.5%] sm:left-[16%] sm:top-[76px]',
-    radiiClass: '[--rx:62px] [--ry:27px] sm:[--rx:96px] sm:[--ry:38px]',
+    anchorClass: 'left-[22%] top-[59.5%] sm:left-[max(20%,calc(50%-410px))] sm:top-[64px]',
+    radiiClass: '[--rx:62px] [--ry:27px] sm:[--rx:82px] sm:[--ry:26px]',
     halfSec: 4.0,
     yPhaseOffsetSec: -2.0,
     tools: [
@@ -287,8 +287,8 @@ const ORBIT_GROUPS: OrbitGroupSpec[] = [
   },
   {
     id: 'right-orbit',
-    anchorClass: 'right-[21%] top-[59.5%] sm:right-[23.5%] sm:top-[74px]',
-    radiiClass: '[--rx:54px] [--ry:26px] sm:[--rx:66px] sm:[--ry:28px]',
+    anchorClass: 'right-[22%] top-[59.5%] sm:right-[max(20%,calc(50%-410px))] sm:top-[64px]',
+    radiiClass: '[--rx:54px] [--ry:26px] sm:[--rx:76px] sm:[--ry:25px]',
     halfSec: 3.6,
     yPhaseOffsetSec: -5.4,
     tools: [
@@ -321,6 +321,28 @@ function shuffleWithOrganicJitter<T>(items: T[]) {
   });
 }
 
+function Stage1ClusterTag({
+  label,
+  Icon,
+  testId,
+}: {
+  label: string;
+  Icon: ComponentType<{ className?: string }>;
+  testId: string;
+}) {
+  return (
+    <div
+      data-stage1-tag={testId}
+      className="mb-2 inline-flex items-center gap-1.5 rounded-full border-2 border-slate-900 bg-gradient-to-r from-[#F4702F] to-[#EA580C] px-3.5 py-1 text-white shadow-[0_3px_0_#1E293B]"
+    >
+      <Icon className="h-3.5 w-3.5 shrink-0 text-[#FEF08A]" aria-hidden="true" />
+      <span className="text-[11px] sm:text-xs font-black tracking-wide whitespace-nowrap">
+        {label}
+      </span>
+    </div>
+  );
+}
+
 function PinnedWallCard({
   item,
   rot,
@@ -328,6 +350,7 @@ function PinnedWallCard({
   dataAttr,
   cardClass,
   aspectClass,
+  isHighlighted = false,
   onClick,
 }: {
   item: MediaItem;
@@ -336,6 +359,7 @@ function PinnedWallCard({
   dataAttr: 'slide' | 'photo';
   cardClass: string;
   aspectClass: string;
+  isHighlighted?: boolean;
   onClick: () => void;
 }) {
   return (
@@ -343,10 +367,15 @@ function PinnedWallCard({
       type="button"
       data-slide-card={dataAttr === 'slide' ? item.id : undefined}
       data-training-card={dataAttr === 'photo' ? item.id : undefined}
+      data-highlighted={isHighlighted ? 'true' : 'false'}
       aria-label={item.caption}
       onClick={onClick}
-      className={`group relative bg-white rounded-lg sm:rounded-xl border-2 border-slate-900 shadow-[0_4px_0_rgba(15,23,42,0.5)] hover:-translate-y-1 transition-transform text-left cursor-pointer ${cardClass}`}
-      style={{ transform: `translate3d(0, ${dy}px, 0) rotate(${rot}deg)` }}
+      className={`group relative bg-white rounded-lg sm:rounded-xl border-2 hover:-translate-y-1 transition-all duration-300 text-left cursor-pointer opacity-100 ${
+        isHighlighted
+          ? 'border-[#EA580C] ring-2 ring-[#FDE047] shadow-[0_4px_0_#9A3412,0_0_18px_rgba(253,224,71,0.8)] z-10'
+          : 'border-slate-900 shadow-[0_4px_0_rgba(15,23,42,0.5)]'
+      } ${cardClass}`}
+      style={{ transform: `translate3d(0, ${dy}px, 0) rotate(${rot}deg)${isHighlighted ? ' scale(1.035)' : ''}` }}
     >
       <span
         aria-hidden="true"
@@ -391,6 +420,7 @@ export function Stage1KdcImprint({
 
   const [turnIndex, setTurnIndex] = useState<number>(0);
   const [timerEpoch, setTimerEpoch] = useState<number>(0);
+  const [activeSlideIdx, setActiveSlideIdx] = useState<number>(0);
 
   useEffect(() => {
     if (!isActiveStage) return;
@@ -399,6 +429,14 @@ export function Stage1KdcImprint({
     }, 2600);
     return () => window.clearInterval(id);
   }, [isActiveStage, timerEpoch]);
+
+  useEffect(() => {
+    if (!isActiveStage) return;
+    const id = window.setInterval(() => {
+      setActiveSlideIdx((prev) => (prev + 1) % Math.max(1, randomSlides.length));
+    }, 1800);
+    return () => window.clearInterval(id);
+  }, [isActiveStage, randomSlides.length]);
 
   const speakerIdx = turnIndex % 4;
   const roundIdx = turnIndex >= 4 ? 1 : 0;
@@ -516,13 +554,18 @@ export function Stage1KdcImprint({
         })}
       </div>
 
-      {/* 3-Column Training Showcase: Zone A Left (1.5x Slides) — Zone C Center (Mentors + Short 2-Line Bubble) — Zone B Right (1.5x Photos) */}
-      <div className="relative z-20 pt-1 sm:pt-1.5 px-2 sm:px-5 lg:px-7 w-full grid grid-cols-2 sm:grid-cols-[1fr_auto_1fr] gap-2 sm:gap-3 lg:gap-5 items-start">
+      {/* 3-Column Training Showcase: Zone A Left (Slides) — Zone C Center (Mentors + Short 2-Line Bubble) — Zone B Right (Photos) */}
+      <div className="relative z-20 pt-1 sm:pt-1.5 px-2 sm:px-5 lg:px-7 w-full grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 sm:gap-5 lg:gap-9 items-start">
         {/* Khu vực C: Chính giữa (Desktop: cột giữa; Mobile: hàng đầu) — Phóng to hơn 1 chút, bubble giữ gọn ngắt 2 hàng */}
         <div
           data-stage1-mentors="true"
-          className="col-span-2 sm:col-span-1 order-1 sm:order-2 justify-self-center sm:mt-[2.5vh] flex flex-col items-center"
+          className="col-span-2 sm:col-span-1 order-1 sm:order-2 justify-self-center sm:mt-[10px] flex flex-col items-center"
         >
+          <Stage1ClusterTag
+            testId="leader-quotes"
+            label="Câu nói huyền thoại của leader"
+            Icon={MessageSquareQuote}
+          />
           <div
             data-mentor-bubble="true"
             aria-live="polite"
@@ -578,13 +621,18 @@ export function Stage1KdcImprint({
           </div>
         </div>
 
-        {/* Khu vực A: Sát bên trái & nhỏ lại chút để gọn gàng (2 cột × 3 hàng slide tập huấn random) */}
+        {/* Khu vực A: Cân đối bên trái tâm (2 cột × 3 hàng slide tập huấn, lần lượt nổi viền vàng) */}
         <div
           data-stage1-slides="true"
-          className="col-span-1 order-2 sm:order-1 justify-self-start sm:mt-[84px] w-full sm:w-[min(26vw,calc((100dvh-365px)*0.82))] sm:max-w-[356px]"
+          className="col-span-1 order-2 sm:order-1 justify-self-end sm:mt-[60px] w-full sm:w-[min(27vw,calc((100dvh-396px)*0.88))] sm:max-w-[400px] flex flex-col items-center"
         >
+          <Stage1ClusterTag
+            testId="curriculum"
+            label="Chương trình đào tạo"
+            Icon={BookOpen}
+          />
           <div className="w-full grid grid-cols-2 gap-1.5 sm:gap-2.5 pt-1">
-            {randomSlides.map(({ item, rot, dy }) => (
+            {randomSlides.map(({ item, rot, dy }, idx) => (
               <PinnedWallCard
                 key={item.id}
                 item={item}
@@ -593,18 +641,27 @@ export function Stage1KdcImprint({
                 dataAttr="slide"
                 cardClass="p-0.5 sm:p-1.5 pb-1 sm:pb-2"
                 aspectClass="aspect-video"
-                onClick={() => onOpenSlide(item.id)}
+                isHighlighted={idx === activeSlideIdx}
+                onClick={() => {
+                  setActiveSlideIdx(idx);
+                  onOpenSlide(item.id);
+                }}
               />
             ))}
           </div>
         </div>
 
-        {/* Khu vực B: Sát bên phải & to lên chút với lưới 3 × 3 (9 hình/video tập huấn random, giữ khoảng hở phía trên Trạm Chứng Nhận) */}
+        {/* Khu vực B: Cân đối bên phải tâm (3 cột × 3 hàng hình/video tập huấn random, giữ khoảng hở phía trên Trạm Chứng Nhận) */}
         <div
           data-stage1-photos="true"
-          className="col-span-1 order-3 sm:order-3 justify-self-end sm:mt-[72px] w-full sm:w-[min(33.5vw,calc((100dvh-468px)*1.35))] sm:max-w-[480px]"
+          className="col-span-1 order-3 sm:order-3 justify-self-start sm:mt-[60px] w-full sm:w-[min(27.5vw,calc((100dvh-396px)*0.9))] sm:max-w-[404px] flex flex-col items-center"
         >
-          <div className="w-full grid grid-cols-3 gap-1.5 sm:gap-2 pt-1">
+          <Stage1ClusterTag
+            testId="memories"
+            label="Khoảnh khắc đáng nhớ"
+            Icon={Camera}
+          />
+          <div className="w-full grid grid-cols-3 gap-1.5 sm:gap-2.5 pt-1">
             {randomPhotos.map(({ item, rot, dy }) => (
               <PinnedWallCard
                 key={item.id}
@@ -613,7 +670,7 @@ export function Stage1KdcImprint({
                 dy={dy}
                 dataAttr="photo"
                 cardClass="w-full p-0.5 sm:p-1 pb-1 sm:pb-1.5"
-                aspectClass="aspect-[16/10]"
+                aspectClass="aspect-[1.22/1]"
                 onClick={() => onOpenMedia(item.id)}
               />
             ))}
