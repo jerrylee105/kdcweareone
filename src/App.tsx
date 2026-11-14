@@ -32,6 +32,10 @@ import type {
   WeatherMode,
 } from './types/newspaper';
 import { soundEngine } from './utils/soundEngine';
+import {
+  fetchApprovedTributes,
+  submitTributeToSheet,
+} from './utils/tributeSheetApi';
 
 const Stage4BossArena = lazy(() =>
   import('./components/boss/Stage4BossArena').then((m) => ({
@@ -59,7 +63,8 @@ const MEDIA_CATALOG = rawMediaCatalog as MediaItem[];
 const STORAGE_KEYS = {
   gender: 'kdc_2011_gender',
   bossVictory: 'kdc_2011_boss_victory',
-  customTributes: 'kdc_2011_custom_tributes_v2',
+  sheetTributesCache: 'kdc_2011_sheet_tributes_cache_v1',
+  pendingTributes: 'kdc_2011_pending_tributes_v1',
 } as const;
 
 const LETS_GO_RESET_PROGRESS = 0.042;
@@ -346,10 +351,10 @@ function readStoredGender(): GenderRole {
   }
 }
 
-function readStoredCustomTributes(): TributeCard[] {
+function readStoredTributeList(storageKey: string): TributeCard[] {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEYS.customTributes);
+    const raw = window.localStorage.getItem(storageKey);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -403,9 +408,15 @@ export default function App() {
   const [bossVictory, setBossVictory] = useState<boolean>(() =>
     readStoredBoolean(STORAGE_KEYS.bossVictory, false)
   );
-  const [customTributeCards, setCustomTributeCards] = useState<TributeCard[]>(() =>
-    readStoredCustomTributes()
+  const [sheetTributeCards, setSheetTributeCards] = useState<TributeCard[]>(() =>
+    readStoredTributeList(STORAGE_KEYS.sheetTributesCache)
   );
+  const [pendingTributeCards, setPendingTributeCards] = useState<TributeCard[]>(() =>
+    readStoredTributeList(STORAGE_KEYS.pendingTributes)
+  );
+  const lastSheetFetchRef = useRef<number>(0);
+  const isFetchingSheetRef = useRef<boolean>(false);
+  const isFlushingPendingRef = useRef<boolean>(false);
 
   // Audio controls
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
@@ -548,8 +559,73 @@ export default function App() {
   }, [bossVictory]);
 
   useEffect(() => {
-    writeStorage(STORAGE_KEYS.customTributes, JSON.stringify(customTributeCards));
-  }, [customTributeCards]);
+    writeStorage(STORAGE_KEYS.sheetTributesCache, JSON.stringify(sheetTributeCards));
+  }, [sheetTributeCards]);
+
+  useEffect(() => {
+    writeStorage(STORAGE_KEYS.pendingTributes, JSON.stringify(pendingTributeCards));
+  }, [pendingTributeCards]);
+
+  const syncTributesFromSheet = useCallback(async (force = false) => {
+    const now = Date.now();
+    if (!force && now - lastSheetFetchRef.current < 12000) return;
+    if (isFetchingSheetRef.current) return;
+
+    isFetchingSheetRef.current = true;
+    try {
+      const items = await fetchApprovedTributes();
+      lastSheetFetchRef.current = Date.now();
+      setSheetTributeCards(items);
+    } catch {
+      // Giữ nguyên dữ liệu cache gần nhất nếu Google Sheet tạm thời gián đoạn
+    } finally {
+      isFetchingSheetRef.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    void syncTributesFromSheet(true);
+  }, [syncTributesFromSheet]);
+
+  useEffect(() => {
+    if (pendingTributeCards.length === 0 || isFlushingPendingRef.current) return;
+    let cancelled = false;
+    isFlushingPendingRef.current = true;
+
+    (async () => {
+      const stillPending: TributeCard[] = [];
+      const syncedApproved: TributeCard[] = [];
+
+      for (const item of pendingTributeCards) {
+        const res = await submitTributeToSheet(item);
+        if (cancelled) return;
+        if (res.synced) {
+          if (res.approved) {
+            syncedApproved.push(res.card);
+          }
+        } else {
+          stillPending.push(item);
+        }
+      }
+
+      if (cancelled) return;
+      if (syncedApproved.length > 0) {
+        setSheetTributeCards((prev) => {
+          const seen = new Set(syncedApproved.map((c) => c.id));
+          return [...syncedApproved, ...prev.filter((c) => !seen.has(c.id))];
+        });
+      }
+      if (stillPending.length !== pendingTributeCards.length) {
+        setPendingTributeCards(stillPending);
+      }
+    })().finally(() => {
+      isFlushingPendingRef.current = false;
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingTributeCards]);
 
   // Measure horizontal track overflow dynamically for mobile (390x844) & desktop (1440x900)
   useEffect(() => {
@@ -1034,6 +1110,12 @@ export default function App() {
 
   // Derived stage, weather, Stage 2 detour state, and avatar tier
   const currentStage = getStageForProgress(smoothProgress);
+
+  useEffect(() => {
+    if (currentStage === 'stage-5-tribute') {
+      void syncTributesFromSheet(false);
+    }
+  }, [currentStage, syncTributesFromSheet]);
   const weatherMode = getWeatherForProgress(smoothProgress);
   const tier: AvatarTier =
     smoothProgress < LETS_GO_RESET_PROGRESS || (!letsGoHit && smoothProgress < 0.12)
@@ -1120,10 +1202,19 @@ export default function App() {
     return [...featuredClassroomPhotos, ...otherClassroomPhotos, ...classroomVideos];
   }, []);
 
-  const allTributeCards = useMemo(
-    () => [...customTributeCards, ...INITIAL_TRIBUTE_CARDS],
-    [customTributeCards]
-  );
+  const allTributeCards = useMemo(() => {
+    const combined = [
+      ...pendingTributeCards,
+      ...sheetTributeCards,
+      ...INITIAL_TRIBUTE_CARDS,
+    ];
+    const seen = new Set<string>();
+    return combined.filter((card) => {
+      if (seen.has(card.id)) return false;
+      seen.add(card.id);
+      return true;
+    });
+  }, [pendingTributeCards, sheetTributeCards]);
 
   // Handlers
   const handleSelectGender = useCallback(
@@ -1214,14 +1305,32 @@ export default function App() {
   }, [scrollToProgress, soundEnabled]);
 
   const handleAddTributeCard = useCallback(
-    (cardInput: Omit<TributeCard, 'id'>) => {
+    async (
+      cardInput: Omit<TributeCard, 'id'>
+    ): Promise<{ synced: boolean; approved: boolean }> => {
       const created: TributeCard = {
         ...cardInput,
-        id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        id: `wish-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         isUserCreated: true,
       };
-      setCustomTributeCards((prev) => [created, ...prev]);
       if (soundEnabled) soundEngine.playHeartPop();
+
+      const res = await submitTributeToSheet(created);
+      if (res.synced) {
+        if (res.approved) {
+          setSheetTributeCards((prev) => [
+            res.card,
+            ...prev.filter((c) => c.id !== res.card.id),
+          ]);
+        }
+      } else {
+        setPendingTributeCards((prev) => [
+          created,
+          ...prev.filter((c) => c.id !== created.id),
+        ]);
+      }
+
+      return { synced: res.synced, approved: res.approved };
     },
     [soundEnabled]
   );

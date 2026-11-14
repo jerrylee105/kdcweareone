@@ -3,11 +3,18 @@ import { CheckCircle2, Download, Heart, Send, Sparkles, X } from 'lucide-react';
 import type { TributeCard } from '../../types/newspaper';
 import { downloadKeepsakeCardPng } from '../../utils/cardExporter';
 
+export interface WishCardAddResult {
+  synced: boolean;
+  approved: boolean;
+}
+
 export interface WishCardModalProps {
   isOpen: boolean;
   teamName: string;
   onClose: () => void;
-  onAddCard: (card: Omit<TributeCard, 'id'>) => void;
+  onAddCard: (
+    card: Omit<TributeCard, 'id'>
+  ) => Promise<WishCardAddResult> | WishCardAddResult | void;
 }
 
 const PRESET_MESSAGES: { label: string; text: string }[] = [
@@ -38,6 +45,10 @@ export function WishCardModal({
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [sentFeedback, setSentFeedback] = useState(false);
+  const [syncNotice, setSyncNotice] = useState<
+    'synced-approved' | 'synced-pending' | 'offline-saved' | null
+  >(null);
+  const [isSending, setIsSending] = useState(false);
   const [downloadFeedback, setDownloadFeedback] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -45,6 +56,8 @@ export function WishCardModal({
     if (!isOpen) {
       setErrorMsg(null);
       setSentFeedback(false);
+      setSyncNotice(null);
+      setIsSending(false);
       setDownloadFeedback(false);
       return;
     }
@@ -81,21 +94,37 @@ export function WishCardModal({
     return true;
   };
 
-  const handleSendToSky = (event: React.FormEvent) => {
+  const handleSendToSky = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (isSending) return;
     if (!validateFields(true)) return;
 
-    onAddCard({
-      sender: sender.trim(),
-      role: role.trim() || 'Đồng nghiệp KDC',
-      recipient: recipient.trim(),
-      message: message.trim(),
-      accentColor: '#F4702F',
-      isUserCreated: true,
-    });
-
-    setSentFeedback(true);
+    setIsSending(true);
+    setErrorMsg(null);
     setDownloadFeedback(false);
+    try {
+      const result = await onAddCard({
+        sender: sender.trim(),
+        role: role.trim() || 'Đồng nghiệp KDC',
+        recipient: recipient.trim(),
+        message: message.trim(),
+        accentColor: '#F4702F',
+        isUserCreated: true,
+      });
+
+      if (result && result.synced && !result.approved) {
+        setSyncNotice('synced-pending');
+      } else if (result && !result.synced) {
+        setSyncNotice('offline-saved');
+      } else {
+        setSyncNotice('synced-approved');
+      }
+      setSentFeedback(true);
+    } catch {
+      setErrorMsg('Chưa gửi được lời chúc lúc này. Vui lòng thử lại.');
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const handleDownloadPng = async () => {
@@ -125,6 +154,7 @@ export function WishCardModal({
     setMessage('');
     setErrorMsg(null);
     setSentFeedback(false);
+    setSyncNotice(null);
     setDownloadFeedback(false);
   };
 
@@ -305,7 +335,11 @@ export function WishCardModal({
               <div className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
                 <span>
-                  Đã gửi lời chúc lên Bầu Trời Tri Ân! Bạn có thể tải ngay tấm thiệp PNG này làm kỷ niệm.
+                  {syncNotice === 'synced-pending'
+                    ? 'Đã gửi lời tri ân vào hệ thống! Lời chúc sẽ hiển thị lên Bầu Trời Tri Ân sau khi được duyệt.'
+                    : syncNotice === 'offline-saved'
+                      ? 'Mạng đang chập chờn — lời chúc đã được lưu tạm trên máy và hiển thị ngay, hệ thống sẽ tự đồng bộ khi có mạng.'
+                      : 'Lời chúc đã lưu, bạn có thể tải ngay tấm thiệp PNG làm kỷ niệm.'}
                 </span>
               </div>
               <button
@@ -332,10 +366,13 @@ export function WishCardModal({
           <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
             <button
               type="submit"
-              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#F4702F] px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-[#F4702F]/25 transition hover:bg-[#dc5d1f] active:scale-[0.99]"
+              disabled={isSending}
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#F4702F] px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-[#F4702F]/25 transition hover:bg-[#dc5d1f] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-65"
             >
               <Send className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Gửi Lên Bầu Trời Tri Ân</span>
+              <span>
+                {isSending ? 'Đang gửi lời chúc...' : 'Gửi Lên Bầu Trời Tri Ân'}
+              </span>
             </button>
 
             <button
