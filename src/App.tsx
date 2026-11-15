@@ -13,7 +13,10 @@ import { TeacherAvatar } from './components/character/TeacherAvatar';
 import { WeatherCanvas } from './components/character/WeatherCanvas';
 import { JourneyHud } from './components/overlays/JourneyHud';
 import { Stage0StartGate } from './components/stages/Stage0StartGate';
-import { Stage1KdcImprint } from './components/stages/Stage1KdcImprint';
+import {
+  Stage1KdcImprint,
+  type Stage1BubbleSlot,
+} from './components/stages/Stage1KdcImprint';
 import {
   STAGE2_STAR_ITEMS,
   Stage2Profession,
@@ -471,6 +474,8 @@ export default function App() {
   const [stage1CertPose, setStage1CertPose] = useState<boolean>(false);
   const [activePlatformIndex, setActivePlatformIndex] = useState<number | null>(null);
   const [passedPlatformCount, setPassedPlatformCount] = useState<number>(0);
+  const [stage1BubbleSlot, setStage1BubbleSlot] = useState<Stage1BubbleSlot | null>(null);
+  const [stage1AvatarCenterPct, setStage1AvatarCenterPct] = useState<number>(18);
 
   const stage1PlatformElsRef = useRef<(HTMLDivElement | null)[]>([]);
   const stage1CertElRef = useRef<HTMLDivElement | null>(null);
@@ -483,6 +488,8 @@ export default function App() {
     certPose: false,
     activeIdx: null as number | null,
     passedCount: 0,
+    bubbleSlot: null as Stage1BubbleSlot | null,
+    centerPct: 18,
   });
   const handleStage1PlatformRef = (el: HTMLDivElement | null, idx: number) => {
     stage1PlatformElsRef.current[idx] = el;
@@ -1344,6 +1351,8 @@ export default function App() {
       certPose: boolean;
       activeIdx: number | null;
       passedCount: number;
+      bubbleSlot: Stage1BubbleSlot | null;
+      centerPct: number;
     }) => {
       const prev = stage1PhysicsRef.current;
       if (
@@ -1352,7 +1361,9 @@ export default function App() {
         prev.jumping === next.jumping &&
         prev.certPose === next.certPose &&
         prev.activeIdx === next.activeIdx &&
-        prev.passedCount === next.passedCount
+        prev.passedCount === next.passedCount &&
+        prev.bubbleSlot === next.bubbleSlot &&
+        prev.centerPct === next.centerPct
       ) {
         return;
       }
@@ -1363,6 +1374,8 @@ export default function App() {
       setStage1CertPose(next.certPose);
       setActivePlatformIndex(next.activeIdx);
       setPassedPlatformCount(next.passedCount);
+      setStage1BubbleSlot(next.bubbleSlot);
+      setStage1AvatarCenterPct(next.centerPct);
     };
 
     const syncStage1PlatformAndCert = () => {
@@ -1375,6 +1388,8 @@ export default function App() {
           certPose: false,
           activeIdx: null,
           passedCount: 0,
+          bubbleSlot: null,
+          centerPct: stage1PhysicsRef.current.centerPct,
         });
         return;
       }
@@ -1387,6 +1402,8 @@ export default function App() {
           certPose: false,
           activeIdx: null,
           passedCount: 4,
+          bubbleSlot: null,
+          centerPct: stage1PhysicsRef.current.centerPct,
         });
         return;
       }
@@ -1415,6 +1432,8 @@ export default function App() {
       const certRect = certEl.getBoundingClientRect();
       const heights = pRects.map((r) => Math.max(24, Math.round(r.height - 2)));
       const x = avRect.left + avRect.width * 0.5;
+      const centerPct =
+        Math.round((x / Math.max(1, window.innerWidth)) * 10000) / 100;
 
       const evalArc = (u: number, fromY: number, toY: number, peakLift: number) => {
         const c = clamp01(u);
@@ -1449,9 +1468,11 @@ export default function App() {
       let certPose = false;
       let activeIdx: number | null = null;
       let passedCount = 0;
+      let bubbleSlot: Stage1BubbleSlot | null = null;
 
       if (x < pRects[0].left - lead0) {
         // Floor before Platform 1
+        bubbleSlot = null;
       } else if (x < land0) {
         const u =
           (x - (pRects[0].left - lead0)) /
@@ -1459,45 +1480,54 @@ export default function App() {
         ({ groundY, arcY, jumping } = evalArc(u, 0, heights[0], 26));
         activeIdx = 0;
         passedCount = 0;
+        bubbleSlot = u >= 0.45 ? 0 : null;
       } else if (x < gapJumpStarts[0]) {
         groundY = heights[0];
         activeIdx = 0;
         passedCount = 0;
+        bubbleSlot = 0;
       } else if (x < gapJumpEnds[0]) {
         const u =
           (x - gapJumpStarts[0]) / Math.max(1, gapJumpEnds[0] - gapJumpStarts[0]);
         ({ groundY, arcY, jumping } = evalArc(u, heights[0], heights[1], 28));
         activeIdx = u < 0.5 ? 0 : 1;
         passedCount = u < 0.5 ? 0 : 1;
+        bubbleSlot = u < 0.5 ? 0 : 1;
       } else if (x < gapJumpStarts[1]) {
         groundY = heights[1];
         activeIdx = 1;
         passedCount = 1;
+        bubbleSlot = 1;
       } else if (x < gapJumpEnds[1]) {
         const u =
           (x - gapJumpStarts[1]) / Math.max(1, gapJumpEnds[1] - gapJumpStarts[1]);
         ({ groundY, arcY, jumping } = evalArc(u, heights[1], heights[2], 28));
         activeIdx = u < 0.5 ? 1 : 2;
         passedCount = u < 0.5 ? 1 : 2;
+        bubbleSlot = u < 0.5 ? 1 : 2;
       } else if (x < gapJumpStarts[2]) {
         groundY = heights[2];
         activeIdx = 2;
         passedCount = 2;
+        bubbleSlot = 2;
       } else if (x < gapJumpEnds[2]) {
         const u =
           (x - gapJumpStarts[2]) / Math.max(1, gapJumpEnds[2] - gapJumpStarts[2]);
         ({ groundY, arcY, jumping } = evalArc(u, heights[2], heights[3], 28));
         activeIdx = u < 0.5 ? 2 : 3;
         passedCount = u < 0.5 ? 2 : 3;
+        bubbleSlot = u < 0.5 ? 2 : 3;
       } else if (x < exitStart) {
         groundY = heights[3];
         activeIdx = 3;
         passedCount = 3;
+        bubbleSlot = 3;
       } else if (x < exitEnd) {
         const u = (x - exitStart) / Math.max(1, exitEnd - exitStart);
         ({ groundY, arcY, jumping } = evalArc(u, heights[3], 0, 26));
         activeIdx = u < 0.5 ? 3 : null;
         passedCount = u < 0.5 ? 3 : 4;
+        bubbleSlot = u < 0.5 ? 3 : null;
       } else {
         passedCount = 4;
         if (x < certRect.left - 32) {
@@ -1505,6 +1535,7 @@ export default function App() {
         }
         if (x >= certRect.left - 4 && x <= certRect.right + 6) {
           certPose = true;
+          bubbleSlot = 'cert';
           if (!certCelebratedRef.current) {
             certCelebratedRef.current = true;
             if (soundEnabled) {
@@ -1521,6 +1552,8 @@ export default function App() {
         certPose,
         activeIdx,
         passedCount,
+        bubbleSlot,
+        centerPct,
       });
     };
 
@@ -1596,6 +1629,8 @@ export default function App() {
                 slideItems={TRAINING_SLIDES}
                 activePlatformIndex={activePlatformIndex}
                 passedPlatformCount={passedPlatformCount}
+                activeBubbleSlot={stage1BubbleSlot}
+                avatarCenterPct={stage1AvatarCenterPct}
                 isCertUnlocked={
                   stage1CertPose ||
                   (passedPlatformCount >= 4 && smoothProgress >= STAGE1_LOCK_END - 0.025)

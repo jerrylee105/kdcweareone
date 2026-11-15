@@ -1,6 +1,8 @@
-import { useEffect, useState, type CSSProperties, type ComponentType, type Ref } from 'react';
+import { useEffect, useState, type CSSProperties, type ComponentType, type ReactNode, type Ref } from 'react';
 import { Award, BookOpen, Camera, MessageSquareQuote, Play } from 'lucide-react';
 import type { MediaItem } from '../../types/newspaper';
+
+export type Stage1BubbleSlot = 0 | 1 | 2 | 3 | 'cert';
 
 export interface Stage1KdcImprintProps {
   progress: number;
@@ -8,6 +10,8 @@ export interface Stage1KdcImprintProps {
   slideItems: MediaItem[];
   activePlatformIndex: number | null;
   passedPlatformCount: number;
+  activeBubbleSlot: Stage1BubbleSlot | null;
+  avatarCenterPct: number;
   isCertUnlocked: boolean;
   isActiveStage?: boolean;
   platformRefs?: (el: HTMLDivElement | null, idx: number) => void;
@@ -95,6 +99,51 @@ const TRAINING_MENTORS: TrainingMentorSpec[] = [
   },
 ];
 
+interface Stage1BubbleSpec {
+  slot: Stage1BubbleSlot;
+  content: ReactNode;
+  bottomClass: string;
+  isWide?: boolean;
+  isGoldDazzle?: boolean;
+}
+
+const STAGE1_PODIUM_BUBBLES: Record<Stage1BubbleSlot, Stage1BubbleSpec> = {
+  0: {
+    slot: 0,
+    content: (
+      <>
+        Wow! Công ty này bự he...
+        <wbr />
+        Chiên nghiệp, chiên nghiệp!
+      </>
+    ),
+    bottomClass: 'bottom-[266px] sm:bottom-[312px]',
+    isWide: true,
+  },
+  1: {
+    slot: 1,
+    content: '@.@ chóng mặt quớ!',
+    bottomClass: 'bottom-[292px] sm:bottom-[350px]',
+  },
+  2: {
+    slot: 2,
+    content: 'Wifi ơi em đâu rồi! về đây về đây em hởi!!!',
+    bottomClass: 'bottom-[274px] sm:bottom-[324px]',
+    isWide: true,
+  },
+  3: {
+    slot: 3,
+    content: 'Xịn xịn...',
+    bottomClass: 'bottom-[308px] sm:bottom-[370px]',
+  },
+  cert: {
+    slot: 'cert',
+    content: 'Hẹ hẹ hẹ...',
+    bottomClass: 'bottom-[238px] sm:bottom-[280px]',
+    isGoldDazzle: true,
+  },
+};
+
 const STAGE1_STYLES = `
 @keyframes kdcOrbitX {
   0% { transform: translate3d(calc(-1 * var(--rx)), 0, 0); }
@@ -116,6 +165,30 @@ const STAGE1_STYLES = `
   0% { opacity: 0; transform: translate3d(0, 4px, 0) scale(0.97); }
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
+@keyframes kdcGoldBorderDazzle {
+  0%, 100% {
+    border-color: #FDE047;
+    box-shadow:
+      0 0 0 2px #FEF9C3,
+      0 0 14px rgba(254, 240, 138, 1),
+      0 0 30px rgba(250, 204, 21, 0.96),
+      0 0 52px rgba(245, 158, 11, 0.82),
+      0 6px 0 #B45309;
+  }
+  50% {
+    border-color: #FFFBEB;
+    box-shadow:
+      0 0 0 3px #FDE047,
+      0 0 22px rgba(255, 251, 235, 1),
+      0 0 42px rgba(253, 224, 71, 1),
+      0 0 68px rgba(245, 158, 11, 0.95),
+      0 6px 0 #B45309;
+  }
+}
+@keyframes kdcGoldSparkTwinkle {
+  0%, 100% { transform: scale(0.85) rotate(0deg); opacity: 0.8; }
+  50% { transform: scale(1.2) rotate(18deg); opacity: 1; }
+}
 .kdc-orbit-x,
 .kdc-orbit-y {
   animation-duration: var(--orbit-half, 4s);
@@ -129,6 +202,27 @@ const STAGE1_STYLES = `
 .kdc-portrait-sway { animation: kdcPortraitSway 3.4s ease-in-out infinite; will-change: transform; }
 .kdc-portrait-talk { animation: kdcPortraitTalk 0.9s ease-in-out infinite; will-change: transform; }
 .kdc-bubble-pop { animation: kdcBubblePop 240ms ease-out both; }
+.kdc-s1-bubble-compact { --bubble-edge: 112px; }
+.kdc-s1-bubble-wide { --bubble-edge: 156px; }
+@media (min-width: 640px) {
+  .kdc-s1-bubble-compact { --bubble-edge: 156px; }
+  .kdc-s1-bubble-wide { --bubble-edge: 212px; }
+}
+.kdc-gold-dazzle-bubble {
+  border-color: #FDE047;
+  box-shadow:
+    0 0 0 2px #FEF9C3,
+    0 0 16px rgba(254, 240, 138, 1),
+    0 0 32px rgba(250, 204, 21, 0.96),
+    0 0 54px rgba(245, 158, 11, 0.84),
+    0 6px 0 #B45309;
+  animation:
+    kdcBubblePop 220ms ease-out both,
+    kdcGoldBorderDazzle 1.1s ease-in-out 220ms infinite;
+}
+.kdc-gold-spark {
+  animation: kdcGoldSparkTwinkle 1s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
   .kdc-orbit-x,
   .kdc-orbit-y {
@@ -136,7 +230,9 @@ const STAGE1_STYLES = `
   }
   .kdc-portrait-sway,
   .kdc-portrait-talk,
-  .kdc-bubble-pop {
+  .kdc-bubble-pop,
+  .kdc-gold-dazzle-bubble,
+  .kdc-gold-spark {
     animation: none !important;
   }
 }
@@ -407,6 +503,8 @@ export function Stage1KdcImprint({
   slideItems,
   activePlatformIndex,
   passedPlatformCount,
+  activeBubbleSlot,
+  avatarCenterPct,
   isCertUnlocked,
   isActiveStage = true,
   platformRefs,
@@ -417,6 +515,8 @@ export function Stage1KdcImprint({
   const p = Math.max(0, Math.min(1, progress));
   const [randomSlides] = useState(() => shuffleWithOrganicJitter(slideItems));
   const [randomPhotos] = useState(() => shuffleWithOrganicJitter(featuredMedia));
+  const activeBubbleSpec =
+    activeBubbleSlot !== null ? STAGE1_PODIUM_BUBBLES[activeBubbleSlot] : null;
 
   const [turnIndex, setTurnIndex] = useState<number>(0);
   const [timerEpoch, setTimerEpoch] = useState<number>(0);
@@ -788,6 +888,8 @@ export function Stage1KdcImprint({
           {/* Elevated Certificate Arch Banner hovering cleanly above teacher head */}
           <div
             className={`mb-[148px] sm:mb-[184px] -translate-x-5 sm:translate-x-0 inline-flex flex-col items-center gap-0.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl border-2 border-slate-900 shadow-[0_4px_0_#1E293B] transition-all duration-300 ${
+              activeBubbleSlot === 'cert' ? 'opacity-0 scale-95' : 'opacity-100'
+            } ${
               isCertUnlocked
                 ? 'bg-gradient-to-b from-[#FDE047] to-[#F59E0B] text-slate-950 scale-105 ring-4 ring-[#FDE047]/65'
                 : 'bg-white/95 text-slate-900'
@@ -825,6 +927,57 @@ export function Stage1KdcImprint({
           </div>
         </div>
       </div>
+
+      {/* Bubble Chat cỡ lớn theo từng bục tập huấn & bục Chứng nhận KDC */}
+      {activeBubbleSpec !== null && (
+        <div
+          key={String(activeBubbleSpec.slot)}
+          data-stage1-podium-bubble={String(activeBubbleSpec.slot)}
+          className={`pointer-events-none absolute ${activeBubbleSpec.bottomClass} ${
+            activeBubbleSpec.isWide ? 'kdc-s1-bubble-wide' : 'kdc-s1-bubble-compact'
+          } z-40 w-max max-w-[min(calc(100vw-24px),300px)] sm:max-w-[420px] md:max-w-[460px] -translate-x-1/2`}
+          style={{
+            left: `clamp(var(--bubble-edge), ${avatarCenterPct.toFixed(2)}%, calc(100% - var(--bubble-edge)))`,
+          }}
+        >
+          <div
+            className={`relative rounded-2xl sm:rounded-3xl px-4 py-2.5 sm:px-6 sm:py-3.5 text-center ${
+              activeBubbleSpec.isGoldDazzle
+                ? 'kdc-gold-dazzle-bubble border-[3.5px] sm:border-4 border-[#FDE047] bg-gradient-to-b from-[#FFFDF2] via-[#FEF9C3] to-[#FDE68A] text-[#451A03]'
+                : 'kdc-bubble-pop border-[3px] border-slate-900 bg-white text-slate-900 shadow-[0_7px_0_#1E293B]'
+            }`}
+          >
+            {activeBubbleSpec.isGoldDazzle && (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="kdc-gold-spark pointer-events-none absolute -top-2.5 -left-2 text-sm sm:text-base leading-none text-[#FEF08A] drop-shadow-[0_0_6px_rgba(250,204,21,1)]"
+                >
+                  ✦
+                </span>
+                <span
+                  aria-hidden="true"
+                  style={{ animationDelay: '450ms' }}
+                  className="kdc-gold-spark pointer-events-none absolute -top-2.5 -right-2 text-sm sm:text-base leading-none text-[#FEF08A] drop-shadow-[0_0_6px_rgba(250,204,21,1)]"
+                >
+                  ✦
+                </span>
+              </>
+            )}
+            <p className="text-base sm:text-xl md:text-2xl font-black tracking-tight leading-snug text-balance">
+              {activeBubbleSpec.content}
+            </p>
+            <span
+              aria-hidden="true"
+              className={`absolute -bottom-2.5 sm:-bottom-3 left-1/2 -translate-x-1/2 w-4 h-4 sm:w-5 sm:h-5 rotate-45 ${
+                activeBubbleSpec.isGoldDazzle
+                  ? 'border-r-[3.5px] border-b-[3.5px] sm:border-r-4 sm:border-b-4 border-[#FDE047] bg-[#FDE68A] shadow-[3px_3px_10px_rgba(250,204,21,0.95)]'
+                  : 'border-r-[3px] border-b-[3px] border-slate-900 bg-white'
+              }`}
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }
