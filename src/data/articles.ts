@@ -125,7 +125,7 @@ export const ARTICLES: NewspaperArticle[] = [
     authorLabel: 'Nhóm Giáo viên KDC Education',
     highlightQuote:
       'Trẻ con tiếp cận công nghệ nhanh đến mức đôi khi chính người đứng lớp lại học được từ các em cách nhìn sự vật thật hồn nhiên.',
-    relatedMediaIds: ['photo-03', 'photo-08', 'photo-14', 'photo-26', 'photo-29', 'video-02'],
+    relatedMediaIds: ['photo-03', 'photo-08', 'photo-14', 'photo-26', 'photo-29', 'photo-34'],
     content: [
       'Khoảnh khắc tôi thích nhất trong mỗi giờ Kỹ năng số là lúc phát máy tính bảng về từng bàn. Chỉ vài giây sau, cả phòng học bỗng thu gọn lại thành từng nhóm ba bốn bạn nhỏ chụm đầu sát rạt bên màn hình có gắn logo KDC.',
       'Có nhóm nam sinh ban đầu còn dè dặt không dám chạm vào màn hình vì sợ bấm nhầm nút. Nhưng chỉ cần một bạn thử kéo thả thành công, cả nhóm liền reo lên rồi chia nhau người đọc đề, người gõ chữ, người kiểm tra lại kết quả trước khi giơ tay gọi thầy.',
@@ -147,7 +147,7 @@ export const ARTICLES: NewspaperArticle[] = [
     authorLabel: 'Thầy cô đứng lớp KDC Education',
     highlightQuote:
       'Điều mừng nhất không phải là học trò bấm đúng nút ngay lần đầu, mà là các em biết đặt câu hỏi ngược lại với kết quả máy đưa ra.',
-    relatedMediaIds: ['photo-02', 'photo-09', 'photo-31', 'video-01', 'video-03'],
+    relatedMediaIds: ['photo-02', 'photo-09', 'photo-31', 'video-01', 'photo-35'],
     content: [
       'Dạy Ứng dụng AI cho học trò nhỏ tuổi lúc nào cũng có những tình huống nằm ngoài kịch bản giáo án. Một buổi sáng, đang giảng về cách công cụ tạo ảnh hoạt động, một bạn ngồi dãy giữa giơ tay hỏi rất nghiêm túc: "Thầy ơi, tối mình tắt đèn đi ngủ thì máy tính chứa AI có được nghỉ ngơi không, hay nó thức suốt đêm đợi tụi con hỏi bài?"',
       'Lần khác, trong tiết của một cô giáo cùng nhóm, khi cả lớp thực hành kiểm chứng thông tin do AI trả lời, một cậu học trò phát hiện kết quả máy đưa ra có chi tiết sai với kiến thức vừa học ở môn tự nhiên. Em quay sang hỏi thẳng: "Nếu AI làm sai bài tập thì có bị trừ điểm như tụi con không cô?"',

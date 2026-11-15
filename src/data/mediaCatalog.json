@@ -433,6 +433,40 @@
     ]
   },
   {
+    "id": "photo-34",
+    "type": "photo",
+    "src": "/media/photos/full/photo-34.webp",
+    "thumb": "/media/photos/thumb/photo-34.webp",
+    "width": 964,
+    "height": 1280,
+    "category": "classroom",
+    "featured": false,
+    "objectPosition": "top",
+    "caption": "Cậu học trò nhỏ hào hứng khoe bức vẽ 20/11 rực rỡ sắc màu trên máy tính bảng trong giờ học số.",
+    "tags": [
+      "học sinh tiểu học",
+      "máy tính bảng",
+      "tranh vẽ 20/11"
+    ]
+  },
+  {
+    "id": "photo-35",
+    "type": "photo",
+    "src": "/media/photos/full/photo-35.webp",
+    "thumb": "/media/photos/thumb/photo-35.webp",
+    "width": 964,
+    "height": 1280,
+    "category": "classroom",
+    "featured": false,
+    "objectPosition": "top",
+    "caption": "Em học sinh tươi tắn giơ cao tác phẩm chào mừng 20/11 tự vẽ trên máy tính bảng trong phòng học AI.",
+    "tags": [
+      "học sinh tiểu học",
+      "phòng học AI",
+      "tranh vẽ 20/11"
+    ]
+  },
+  {
     "id": "video-01",
     "type": "video",
     "src": "/media/videos/video-01.mp4",
@@ -447,40 +481,6 @@
       "lớp học tiểu học",
       "giờ học",
       "học sinh"
-    ]
-  },
-  {
-    "id": "video-02",
-    "type": "video",
-    "src": "/media/videos/video-02.mp4",
-    "thumb": "/media/videos/posters/video-02.webp",
-    "width": 720,
-    "height": 406,
-    "durationSec": 35.8,
-    "category": "classroom",
-    "featured": false,
-    "caption": "Các bạn nhỏ chăm chú theo dõi bài giảng và hào hứng tham gia hoạt động tương tác ngay tại lớp.",
-    "tags": [
-      "lớp học tiểu học",
-      "hoạt động tương tác",
-      "học sinh chăm chú"
-    ]
-  },
-  {
-    "id": "video-03",
-    "type": "video",
-    "src": "/media/videos/video-03.mp4",
-    "thumb": "/media/videos/posters/video-03.webp",
-    "width": 720,
-    "height": 406,
-    "durationSec": 42.7,
-    "category": "classroom",
-    "featured": false,
-    "caption": "Học sinh ngồi ngay ngắn trên những dãy bàn gỗ, hướng ánh mắt chăm chú về phía trước lớp học.",
-    "tags": [
-      "học sinh tiểu học",
-      "tiết học",
-      "không gian lớp học"
     ]
   },
   {
@@ -508,7 +508,7 @@
     "width": 720,
     "height": 406,
     "durationSec": 12.5,
-    "category": "kdc-imprint",
+    "category": "classroom",
     "featured": true,
     "caption": "Cô giáo diện áo cam KDC nổi bật giữa tập thể học sinh thân thương trong buổi chụp ảnh kỷ niệm.",
     "tags": [

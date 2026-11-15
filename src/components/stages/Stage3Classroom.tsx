@@ -401,14 +401,27 @@ export function Stage3Classroom({
                   type="button"
                   onClick={() => onOpenMedia(currentItem.id)}
                   aria-label={`Phóng to: ${currentItem.caption}`}
-                  className="group relative w-full h-full block cursor-zoom-in focus:outline-none"
+                  className="group relative w-full h-full block cursor-zoom-in focus:outline-none overflow-hidden"
                 >
+                  {currentItem.height > currentItem.width && (
+                    <img
+                      aria-hidden="true"
+                      src={currentItem.thumb}
+                      alt=""
+                      decoding="async"
+                      className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-45"
+                    />
+                  )}
                   <img
                     key={currentItem.id}
                     src={currentItem.src}
                     alt={currentItem.caption}
                     decoding="async"
-                    className={`w-full h-full object-cover ${getMediaObjectPositionClass(currentItem.objectPosition)} group-hover:scale-[1.02] transition-transform duration-200`}
+                    className={`relative z-10 w-full h-full ${
+                      currentItem.height > currentItem.width
+                        ? 'object-contain'
+                        : `object-cover ${getMediaObjectPositionClass(currentItem.objectPosition)}`
+                    } group-hover:scale-[1.02] transition-transform duration-200`}
                   />
                 </button>
               )}
