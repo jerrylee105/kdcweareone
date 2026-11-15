@@ -80,6 +80,16 @@ function formatDuration(sec?: number): string {
   return `${mins}:${rem.toString().padStart(2, '0')}`;
 }
 
+const OBJECT_POSITION_CLASS: Record<'top' | 'center' | 'bottom', string> = {
+  top: 'object-top',
+  center: 'object-center',
+  bottom: 'object-bottom',
+};
+
+function getMediaObjectPositionClass(pos?: MediaItem['objectPosition']): string {
+  return pos ? OBJECT_POSITION_CLASS[pos] : 'object-center';
+}
+
 export function Stage3Classroom({
   progress,
   gender,
@@ -341,7 +351,7 @@ export function Stage3Classroom({
                     src={prevItem.thumb}
                     alt={prevItem.caption}
                     decoding="async"
-                    className="w-full h-full object-cover"
+                    className={`w-full h-full object-cover ${getMediaObjectPositionClass(prevItem.objectPosition)}`}
                   />
                   {prevItem.type === 'video' && (
                     <>
@@ -398,7 +408,7 @@ export function Stage3Classroom({
                     src={currentItem.src}
                     alt={currentItem.caption}
                     decoding="async"
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                    className={`w-full h-full object-cover ${getMediaObjectPositionClass(currentItem.objectPosition)} group-hover:scale-[1.02] transition-transform duration-200`}
                   />
                 </button>
               )}
@@ -420,7 +430,7 @@ export function Stage3Classroom({
                     src={nextItem.thumb}
                     alt={nextItem.caption}
                     decoding="async"
-                    className="w-full h-full object-cover"
+                    className={`w-full h-full object-cover ${getMediaObjectPositionClass(nextItem.objectPosition)}`}
                   />
                   {nextItem.type === 'video' && (
                     <>

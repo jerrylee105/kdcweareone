@@ -36,6 +36,12 @@ function formatDuration(seconds?: number): string {
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
+const OBJECT_POSITION_CLASS: Record<'top' | 'center' | 'bottom', string> = {
+  top: 'object-top',
+  center: 'object-center',
+  bottom: 'object-bottom',
+};
+
 export function MediaLightbox({
   isOpen,
   items,
@@ -312,7 +318,7 @@ export function MediaLightbox({
                         alt={item.caption}
                         loading="lazy"
                         decoding="async"
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        className={`h-full w-full object-cover ${item.objectPosition ? OBJECT_POSITION_CLASS[item.objectPosition] : 'object-center'} transition duration-300 group-hover:scale-105`}
                       />
 
                       {item.type === 'video' && (

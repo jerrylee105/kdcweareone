@@ -22,6 +22,7 @@ export interface MediaItem {
   durationSec?: number;
   category: MediaCategory;
   featured: boolean;
+  objectPosition?: 'top' | 'center' | 'bottom';
   caption: string;
   tags: string[];
 }
