@@ -34,8 +34,8 @@ const STAGE5_STYLES = `
   50% { transform: translate3d(5px, 0, 0); }
 }
 @keyframes kdcFinaleTagIn {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.84); }
-  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  0% { opacity: 0; transform: translate3d(-50%, 18px, 0) scale(0.9); }
+  100% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
 }
 .kdc-balloon-bob {
   animation: kdcBalloonFloat 3.6s ease-in-out infinite;
@@ -51,33 +51,36 @@ const STAGE5_STYLES = `
   animation: kdcFinaleTagIn 650ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
 }
 
-/* Balloon & Finale Tag responsive geometry */
+/* Balloon & Finale Tag responsive geometry (Layout B: Large close balloons above + large foreground Tagline banner below) */
 .stage5-balloon-kdc-idle {
   left: 8px;
   bottom: calc(74px + var(--ascent-sm, 0px));
   width: 84px;
 }
 .stage5-balloon-kdc-finale {
-  left: 6px;
-  bottom: calc(50% - 37px);
-  width: 84px;
+  --finale-w: min(142px, 41vw, 24dvh);
+  left: calc(50% - var(--finale-w) - 10px);
+  bottom: clamp(216px, 30dvh, 275px);
+  width: var(--finale-w);
 }
 .stage5-balloon-kdi-idle {
-  right: -120px;
-  bottom: calc(50% - 37px);
-  width: 84px;
+  right: -150px;
+  bottom: clamp(216px, 30dvh, 275px);
+  width: 142px;
   opacity: 0;
 }
 .stage5-balloon-kdi-finale {
-  right: 6px;
-  bottom: calc(50% - 37px);
-  width: 84px;
+  --finale-w: min(142px, 41vw, 24dvh);
+  right: calc(50% - var(--finale-w) - 10px);
+  bottom: clamp(216px, 30dvh, 275px);
+  width: var(--finale-w);
   opacity: 1;
 }
 .stage5-finale-tag {
-  top: calc(50% - 47px);
+  bottom: clamp(92px, 13.5dvh, 124px);
   left: 50%;
-  width: 192px;
+  transform: translate3d(-50%, 0, 0);
+  width: min(344px, calc(100vw - 24px));
 }
 
 @media (min-width: 640px) {
@@ -87,25 +90,27 @@ const STAGE5_STYLES = `
     width: 138px;
   }
   .stage5-balloon-kdc-finale {
-    left: max(12px, calc(50% - 400px));
-    bottom: calc(50% - 122px);
-    width: 175px;
+    --finale-w: min(232px, 33dvh);
+    left: calc(50% - var(--finale-w) - 20px);
+    bottom: clamp(240px, 30dvh, 282px);
+    width: var(--finale-w);
   }
   .stage5-balloon-kdi-idle {
-    right: -240px;
-    bottom: calc(50% - 122px);
-    width: 175px;
+    right: -260px;
+    bottom: clamp(240px, 30dvh, 282px);
+    width: 232px;
     opacity: 0;
   }
   .stage5-balloon-kdi-finale {
-    right: max(12px, calc(50% - 400px));
-    bottom: calc(50% - 122px);
-    width: 175px;
+    --finale-w: min(232px, 33dvh);
+    right: calc(50% - var(--finale-w) - 20px);
+    bottom: clamp(240px, 30dvh, 282px);
+    width: var(--finale-w);
     opacity: 1;
   }
   .stage5-finale-tag {
-    top: calc(50% - 54px);
-    width: 332px;
+    bottom: clamp(96px, 11.5dvh, 116px);
+    width: min(500px, calc(100vw - 48px));
   }
 }
 
@@ -116,25 +121,27 @@ const STAGE5_STYLES = `
     width: 158px;
   }
   .stage5-balloon-kdc-finale {
-    left: max(16px, calc(50% - 425px));
-    bottom: calc(50% - 151px);
-    width: 210px;
+    --finale-w: min(300px, 36.5dvh);
+    left: calc(50% - var(--finale-w) - 28px);
+    bottom: clamp(210px, 27.5dvh, 270px);
+    width: var(--finale-w);
   }
   .stage5-balloon-kdi-idle {
-    right: -260px;
-    bottom: calc(50% - 151px);
-    width: 210px;
+    right: -320px;
+    bottom: clamp(210px, 27.5dvh, 270px);
+    width: 300px;
     opacity: 0;
   }
   .stage5-balloon-kdi-finale {
-    right: max(16px, calc(50% - 425px));
-    bottom: calc(50% - 151px);
-    width: 210px;
+    --finale-w: min(300px, 36.5dvh);
+    right: calc(50% - var(--finale-w) - 28px);
+    bottom: clamp(210px, 27.5dvh, 270px);
+    width: var(--finale-w);
     opacity: 1;
   }
   .stage5-finale-tag {
-    top: calc(50% - 59px);
-    width: 392px;
+    bottom: clamp(54px, 7.2dvh, 76px);
+    width: min(580px, calc(100vw - 280px));
   }
 }
 
@@ -400,27 +407,29 @@ export function Stage5SkyTribute({
           <HotAirBalloonRider brand="kdi" gender={kdiGender} facing="left" />
         </div>
 
-        {/* Finale Center Tag directly between the two balloon bulbs ("ở vị trí quả bóng") */}
+        {/* Finale Foreground Tagline Banner below the two large centered balloons */}
         {isFinale && (
           <div
             data-stage5-finale-tag="true"
-            className="kdc-finale-tag-in stage5-finale-tag absolute z-20 rounded-2xl sm:rounded-3xl border-[3px] border-slate-900 bg-gradient-to-b from-[#FFFDF9]/96 via-[#FFF7ED]/96 to-[#EFF6FF]/96 px-2.5 py-2.5 sm:px-5 sm:py-4 text-center shadow-[0_14px_34px_rgba(15,23,42,0.42),0_5px_0_#0F172A] backdrop-blur-md"
+            className="kdc-finale-tag-in stage5-finale-tag absolute z-20 rounded-2xl sm:rounded-3xl border-[3px] border-slate-900 bg-gradient-to-b from-[#FFFDF9]/97 via-[#FFF7ED]/97 to-[#EFF6FF]/97 px-4 py-3 sm:px-7 sm:py-4 lg:px-9 lg:py-5 text-center shadow-[0_16px_38px_rgba(15,23,42,0.45),0_6px_0_#0F172A] backdrop-blur-md"
           >
-            <div className="mb-1 sm:mb-1.5 flex items-center justify-center gap-1.5 sm:gap-2">
-              <span className="inline-block h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-[#F4702F] border border-slate-900" />
+            <div className="mb-1 sm:mb-1.5 flex items-center justify-center gap-2 sm:gap-2.5">
+              <span className="inline-block h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-[#F4702F] border border-slate-900" />
               <Sparkles
-                className="w-3 h-3 sm:w-4 sm:h-4 text-amber-500 shrink-0"
+                className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5 text-amber-500 shrink-0"
                 aria-hidden="true"
               />
-              <span className="inline-block h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-[#134E9B] border border-slate-900" />
+              <span className="inline-block h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-[#134E9B] border border-slate-900" />
             </div>
 
-            <p className="text-[10px] sm:text-sm lg:text-[15px] font-extrabold text-slate-800 leading-snug">
+            <p className="text-[13.5px] sm:text-xl lg:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug whitespace-nowrap">
               Hết một “kỳ hạn” - Vạn dặm “kỳ tích”
               <span className="sr-only"> - </span>
             </p>
-            <p className="mt-0.5 sm:mt-1 text-sm sm:text-2xl lg:text-[28px] font-black tracking-wider bg-gradient-to-r from-[#F4702F] via-[#D97706] to-[#134E9B] bg-clip-text text-transparent leading-tight">
-              WE ARE ONE
+            <p className="mt-1 sm:mt-1.5">
+              <span className="inline-block text-[26px] sm:text-4xl lg:text-[46px] font-black tracking-wider bg-gradient-to-r from-[#F4702F] from-32% via-[#EA580C] via-48% to-[#134E9B] to-68% bg-clip-text text-transparent drop-shadow-[0_2px_0_rgba(15,23,42,0.1)] leading-[1.08]">
+                WE ARE ONE
+              </span>
             </p>
           </div>
         )}

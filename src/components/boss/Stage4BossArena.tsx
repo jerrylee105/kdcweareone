@@ -40,7 +40,7 @@ const PRESSURE_MONSTERS: PressureMonster[] = [
   {
     id: 'loi-mon',
     name: 'Quái Vật Lối Mòn',
-    taunt: '"Dạy theo lối cũ cho an toàn, đổi mới làm chi cho vất vả?"',
+    taunt: '"Dạy theo lối cũ cho an toàn,\nđổi mới làm chi cho vất vả?"',
     counterSkillId: 'sang-tao',
     skillName: 'Sáng tạo',
     skillTagline: 'Tia sáng Đổi mới AI',
@@ -51,7 +51,7 @@ const PRESSURE_MONSTERS: PressureMonster[] = [
   {
     id: 'nang-mua',
     name: 'Quái Vật Nắng Mưa Đường Xa',
-    taunt: '"Đường xa nắng gió thế này, bước chân có chùn lại không?"',
+    taunt: '"Đường xa nắng gió thế này,\nbước chân có chùn lại không?"',
     counterSkillId: 'no-luc',
     skillName: 'Nỗ lực',
     skillTagline: 'Khiên Bền bỉ',
@@ -62,7 +62,7 @@ const PRESSURE_MONSTERS: PressureMonster[] = [
   {
     id: 'bao-cong-nghe',
     name: 'Quái Vật Bão Công Nghệ',
-    taunt: '"Mạng chập chờn, phần mềm mới liên tục — xoay xở kịp sao?"',
+    taunt: '"Mạng chập chờn, phần mềm mới liên tục —\nxoay xở kịp sao?"',
     counterSkillId: 'linh-hoat',
     skillName: 'Linh hoạt',
     skillTagline: 'Sóng Thích ứng Số',
@@ -73,7 +73,7 @@ const PRESSURE_MONSTERS: PressureMonster[] = [
   {
     id: 'bo-ngo',
     name: 'Quái Vật Bỡ Ngỡ Ban Đầu',
-    taunt: '"Mới ra trường còn nhiều bỡ ngỡ, liệu có đủ vững vàng?"',
+    taunt: '"Mới ra trường còn nhiều bỡ ngỡ,\nliệu có đủ vững vàng?"',
     counterSkillId: 'tin-tuong',
     skillName: 'Tin tưởng',
     skillTagline: 'Ngọn lửa Vững tin',
@@ -84,12 +84,12 @@ const PRESSURE_MONSTERS: PressureMonster[] = [
   {
     id: 'qua-tai',
     name: 'Quái Vật Quá Tải Cô Đơn',
-    taunt: '"Giáo án, lịch dạy bủa vây, một thân gánh vác, ai hay nhọc nhằn?"',
+    taunt: '"Giáo án, lịch dạy bủa vây,\nmột thân gánh vác, ai hay nhọc nhằn?"',
     counterSkillId: 'doan-ket',
     skillName: 'Đoàn kết',
     skillTagline: 'Cộng hưởng Sóng Cam KDC',
     victoryQuote:
-      'Thật sự thì ở KDC Education, thầy cô không cần phải nỗ lực một mình —\nsau thầy cô luôn có cả một đại gia đình KDC!\nCùng học, cùng chơi, cùng làm, cùng lớn.',
+      'Thật sự thì ở KDC Education,\nthầy cô không cần phải nỗ lực một mình —\nsau thầy cô luôn có cả một đại gia đình KDC!\nCùng học, cùng chơi, cùng làm, cùng lớn.',
     color: '#F4702F',
   },
 ];
@@ -180,11 +180,15 @@ export function Stage4BossArena({
     quote: string;
     skillName: string;
     color: string;
+    quoteKey: number;
   } | null>(null);
+  const [isWaitingNextMonster, setIsWaitingNextMonster] = useState(false);
+  const [introAnimEpoch, setIntroAnimEpoch] = useState(0);
   const [isReplaying, setIsReplaying] = useState(false);
 
   const timersRef = useRef<number[]>([]);
   const prevDefeatedCompleteRef = useRef<boolean>(defeatedComplete);
+  const prevActiveRef = useRef<boolean>(active);
 
   const clearScheduledTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -196,6 +200,14 @@ export function Stage4BossArena({
       clearScheduledTimers();
     };
   }, []);
+
+  useEffect(() => {
+    const prevActive = prevActiveRef.current;
+    prevActiveRef.current = active;
+    if (!prevActive && active) {
+      setIntroAnimEpoch((c) => c + 1);
+    }
+  }, [active]);
 
   // Sync with external defeatedComplete prop unless user explicitly pressed "Chơi lại"
   useEffect(() => {
@@ -211,6 +223,7 @@ export function Stage4BossArena({
       setWrongSkillId(null);
       setWrongMessage(null);
       setLastVictoryQuote(null);
+      setIsWaitingNextMonster(false);
     }
   }, [defeatedComplete, isReplaying]);
 
@@ -224,11 +237,12 @@ export function Stage4BossArena({
     ? (PRESSURE_MONSTERS.find((m) => m.id === impactMonsterId) ?? currentTargetMonster)
     : currentTargetMonster;
   const isImpactingActiveMonster = impactMonsterId === displayMonster.id;
+  const hideMonsterIntro = impactMonsterId !== null || isWaitingNextMonster;
 
   const heroSpriteSrc = `/workart/char/${gender}-${allDefeated ? 'elite' : 'kdc'}.webp`;
 
   const handleCastSkill = (skillIndex: number) => {
-    if (allDefeated) return;
+    if (allDefeated || impactMonsterId !== null || isWaitingNextMonster) return;
     const castMonster = PRESSURE_MONSTERS[skillIndex];
     if (!castMonster) return;
 
@@ -271,31 +285,52 @@ export function Stage4BossArena({
       key: Date.now() + skillIndex,
     });
 
-    const clearBeamTimer = window.setTimeout(() => {
-      setBeamState(null);
-      setImpactMonsterId(null);
-    }, 460);
-    timersRef.current.push(clearBeamTimer);
-
     const updatedDefeated = defeatedIds.includes(defeatedTarget.id)
       ? defeatedIds
       : [...defeatedIds, defeatedTarget.id];
     setDefeatedIds(updatedDefeated);
-    setLastVictoryQuote({
-      monsterName: defeatedTarget.name,
-      quote: defeatedTarget.victoryQuote,
-      skillName: defeatedTarget.skillName,
-      color: defeatedTarget.color,
-    });
 
     if (updatedDefeated.length === PRESSURE_MONSTERS.length) {
       setIsReplaying(false);
+      setLastVictoryQuote({
+        monsterName: defeatedTarget.name,
+        quote: defeatedTarget.victoryQuote,
+        skillName: defeatedTarget.skillName,
+        color: defeatedTarget.color,
+        quoteKey: Date.now(),
+      });
+      const clearBeamTimer = window.setTimeout(() => {
+        setBeamState(null);
+        setImpactMonsterId(null);
+      }, 460);
       const victoryAudioTimer = window.setTimeout(() => {
         if (soundEnabled) {
           soundEngine.playBossVictory();
         }
       }, 220);
-      timersRef.current.push(victoryAudioTimer);
+      timersRef.current.push(clearBeamTimer, victoryAudioTimer);
+    } else {
+      const showResolutionTimer = window.setTimeout(() => {
+        setLastVictoryQuote({
+          monsterName: defeatedTarget.name,
+          quote: defeatedTarget.victoryQuote,
+          skillName: defeatedTarget.skillName,
+          color: defeatedTarget.color,
+          quoteKey: Date.now(),
+        });
+      }, 220);
+
+      const clearBeamTimer = window.setTimeout(() => {
+        setBeamState(null);
+        setImpactMonsterId(null);
+        setIsWaitingNextMonster(true);
+      }, 460);
+
+      const showNextMonsterTimer = window.setTimeout(() => {
+        setIsWaitingNextMonster(false);
+      }, 1150);
+
+      timersRef.current.push(showResolutionTimer, clearBeamTimer, showNextMonsterTimer);
     }
   };
 
@@ -308,6 +343,8 @@ export function Stage4BossArena({
     setWrongMessage(null);
     setBeamState(null);
     setLastVictoryQuote(null);
+    setIsWaitingNextMonster(false);
+    setIntroAnimEpoch((c) => c + 1);
     if (soundEnabled) {
       soundEngine.playGateTransform();
     }
@@ -419,6 +456,22 @@ export function Stage4BossArena({
           15% { opacity: 1; }
           100% { transform: translate3d(0, 290px, 0) rotate(320deg); opacity: 0; }
         }
+        @keyframes kdc-boss-resolution-in {
+          0% { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.97); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes kdc-boss-monster-intro-in {
+          0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.97); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes kdc-boss-monster-text-in {
+          0% { opacity: 0; transform: translate3d(0, 6px, 0); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes kdc-boss-monster-spawn {
+          0% { opacity: 0; transform: translate3d(14px, 0, 0) scale(0.92); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
         .kdc-animate-float {
           animation: kdc-boss-float 2.8s ease-in-out infinite;
         }
@@ -448,6 +501,26 @@ export function Stage4BossArena({
           animation-name: kdc-boss-confetti;
           animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
           animation-iteration-count: infinite;
+        }
+        .kdc-animate-resolution-in {
+          animation: kdc-boss-resolution-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .kdc-animate-monster-intro {
+          animation: kdc-boss-monster-intro-in 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .kdc-animate-monster-taunt {
+          animation: kdc-boss-monster-text-in 680ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+        }
+        .kdc-animate-monster-spawn {
+          animation: kdc-boss-monster-spawn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .kdc-animate-resolution-in,
+          .kdc-animate-monster-intro,
+          .kdc-animate-monster-taunt,
+          .kdc-animate-monster-spawn {
+            animation: none !important;
+          }
         }
       `}</style>
 
@@ -525,10 +598,11 @@ export function Stage4BossArena({
               </div>
             ) : lastVictoryQuote ? (
               <div
+                key={lastVictoryQuote.quoteKey}
                 data-stage4-resolution-banner="true"
                 role="status"
                 aria-live="polite"
-                className="mx-auto max-w-3xl w-full rounded-2xl border-2 border-emerald-400/80 bg-gradient-to-br from-emerald-950/92 via-teal-950/90 to-slate-950/92 px-4 py-2.5 sm:px-6 sm:py-3 shadow-[0_10px_28px_rgba(16,185,129,0.28)] backdrop-blur-md"
+                className="kdc-animate-resolution-in mx-auto max-w-3xl w-full rounded-2xl border-2 border-emerald-400/80 bg-gradient-to-br from-emerald-950/92 via-teal-950/90 to-slate-950/92 px-4 py-2.5 sm:px-6 sm:py-3 shadow-[0_10px_28px_rgba(16,185,129,0.28)] backdrop-blur-md"
               >
                 <div className="flex items-center justify-center gap-2 text-xs sm:text-[16px] lg:text-[17px] font-extrabold uppercase tracking-wide text-emerald-300">
                   <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-300 shrink-0" />
@@ -555,13 +629,26 @@ export function Stage4BossArena({
             {/* Monster Intro Speech Bubble anchored right above Monster's head (Crimson/Rose challenger theme) */}
             <div
               data-stage4-monster-intro="true"
-              className="col-span-3 mb-2 sm:mb-0 sm:col-span-1 sm:absolute sm:right-6 sm:bottom-[calc(100%+10px)] sm:w-[520px] lg:w-[560px] sm:max-w-[calc(100%-3rem)] z-20"
+              className={`col-span-3 mb-2 sm:mb-0 sm:col-span-1 sm:absolute sm:right-6 sm:bottom-[calc(100%+10px)] sm:w-[550px] lg:w-[600px] sm:max-w-[calc(100%-3rem)] z-20 transition-opacity duration-200 ${
+                hideMonsterIntro ? 'opacity-0 invisible' : 'opacity-100 visible'
+              }`}
             >
-              <div className="relative rounded-2xl border-2 border-rose-400/80 bg-gradient-to-br from-[#2B0B17]/94 via-[#1B0D24]/94 to-slate-950/95 px-4 py-2.5 sm:px-6 sm:py-3.5 text-center backdrop-blur-md shadow-[0_10px_28px_rgba(244,63,94,0.28)]">
+              <div
+                key={hideMonsterIntro ? 'monster-intro-waiting' : `${displayMonster.id}-${introAnimEpoch}`}
+                style={!hideMonsterIntro && defeatedCount === 0 ? { animationDelay: '220ms' } : undefined}
+                className={`${
+                  !hideMonsterIntro ? 'kdc-animate-monster-intro ' : ''
+                }relative rounded-2xl border-2 border-rose-400/80 bg-gradient-to-br from-[#2B0B17]/94 via-[#1B0D24]/94 to-slate-950/95 px-3.5 py-2.5 sm:px-6 sm:py-3.5 text-center backdrop-blur-md shadow-[0_10px_28px_rgba(244,63,94,0.28)]`}
+              >
                 <div className="text-base sm:text-[20px] lg:text-[21px] font-extrabold uppercase tracking-wider text-rose-300">
                   {displayMonster.name}
                 </div>
-                <p className="mt-1 text-sm sm:text-[19px] lg:text-[21px] italic font-medium text-rose-50 leading-snug break-words">
+                <p
+                  style={!hideMonsterIntro && defeatedCount === 0 ? { animationDelay: '360ms' } : undefined}
+                  className={`${
+                    !hideMonsterIntro ? 'kdc-animate-monster-taunt ' : ''
+                  }mt-1 text-[13.5px] sm:text-[19px] lg:text-[21px] italic font-medium text-rose-50 leading-relaxed whitespace-pre-line break-words`}
+                >
                   {displayMonster.taunt}
                 </p>
                 <span
@@ -622,7 +709,11 @@ export function Stage4BossArena({
             </div>
 
             {/* ACTIVE MONSTER */}
-            <div className="relative flex flex-col items-center">
+            <div
+              className={`relative flex flex-col items-center transition-opacity duration-200 ${
+                isWaitingNextMonster ? 'opacity-0' : 'opacity-100'
+              }`}
+            >
               {isImpactingActiveMonster && (
                 <>
                   <div
@@ -636,31 +727,40 @@ export function Stage4BossArena({
                 </>
               )}
               <div
-                className={`relative w-20 h-20 sm:w-40 sm:h-40 2xl:w-44 2xl:h-48 flex items-end justify-center ${
-                  isImpactingActiveMonster
-                    ? 'kdc-animate-recoil'
-                    : 'kdc-animate-monster-wobble'
-                }`}
+                key={isWaitingNextMonster ? 'monster-waiting' : `monster-${displayMonster.id}-${introAnimEpoch}`}
+                className={`${!isWaitingNextMonster ? 'kdc-animate-monster-spawn ' : ''}flex flex-col items-center`}
               >
-                <img
-                  src={MONSTER_SPRITES[displayMonster.id]}
-                  alt={displayMonster.name}
-                  decoding="async"
-                  draggable={false}
-                  className={`w-full h-full object-contain object-bottom select-none pointer-events-none ${
+                <div
+                  className={`relative w-20 h-20 sm:w-40 sm:h-40 2xl:w-44 2xl:h-48 flex items-end justify-center ${
                     isImpactingActiveMonster
-                      ? 'kdc-animate-hit-flash'
-                      : 'drop-shadow-[0_12px_16px_rgba(0,0,0,0.55)]'
+                      ? 'kdc-animate-recoil'
+                      : 'kdc-animate-monster-wobble'
                   }`}
+                >
+                  <img
+                    src={MONSTER_SPRITES[displayMonster.id]}
+                    alt={displayMonster.name}
+                    decoding="async"
+                    draggable={false}
+                    className={`w-full h-full object-contain object-bottom select-none pointer-events-none ${
+                      isImpactingActiveMonster
+                        ? 'kdc-animate-hit-flash'
+                        : 'drop-shadow-[0_12px_16px_rgba(0,0,0,0.55)]'
+                    }`}
+                  />
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="-mt-1 w-14 sm:w-28 h-2.5 rounded-full bg-black/55 blur-[2px]"
                 />
               </div>
-              <div
-                aria-hidden="true"
-                className="-mt-1 w-14 sm:w-28 h-2.5 rounded-full bg-black/55 blur-[2px]"
-              />
               <span
+                key={isWaitingNextMonster ? 'monster-name-waiting' : `monster-name-${displayMonster.id}-${introAnimEpoch}`}
                 data-stage4-monster-name="true"
-                className="mt-1.5 px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-slate-950/85 border border-amber-300/60 text-[10px] sm:text-xs font-extrabold text-[#FCD1A6] shadow-md text-center max-w-[122px] sm:max-w-none leading-tight sm:whitespace-nowrap"
+                style={!isWaitingNextMonster && defeatedCount === 0 ? { animationDelay: '220ms' } : undefined}
+                className={`${
+                  !isWaitingNextMonster ? 'kdc-animate-monster-intro ' : ''
+                }mt-1.5 px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-slate-950/85 border border-amber-300/60 text-[10px] sm:text-xs font-extrabold text-[#FCD1A6] shadow-md text-center max-w-[122px] sm:max-w-none leading-tight sm:whitespace-nowrap`}
               >
                 {displayMonster.name}
               </span>
