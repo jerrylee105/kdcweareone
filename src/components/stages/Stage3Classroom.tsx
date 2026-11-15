@@ -24,6 +24,7 @@ export interface Stage3ClassroomProps {
 
 interface StudentSlotSpec {
   index: 1 | 2 | 3 | 4 | 5 | 6;
+  spriteId: 1 | 2 | 3 | 4 | 5 | 6;
   name: string;
   row: 'front' | 'back';
   smLeftPct: number;
@@ -31,12 +32,12 @@ interface StudentSlotSpec {
 }
 
 const STUDENT_SLOTS: StudentSlotSpec[] = [
-  { index: 1, name: 'Học sinh 1', row: 'front', smLeftPct: 37, mdLeftPct: 35 },
-  { index: 2, name: 'Học sinh 2', row: 'back', smLeftPct: 46, mdLeftPct: 46 },
-  { index: 3, name: 'Học sinh 3', row: 'front', smLeftPct: 57, mdLeftPct: 57 },
-  { index: 4, name: 'Học sinh 4', row: 'back', smLeftPct: 66, mdLeftPct: 68 },
-  { index: 5, name: 'Học sinh 5', row: 'front', smLeftPct: 77, mdLeftPct: 79 },
-  { index: 6, name: 'Học sinh 6', row: 'back', smLeftPct: 85, mdLeftPct: 89 },
+  { index: 1, spriteId: 1, name: 'Học sinh 1', row: 'front', smLeftPct: 37, mdLeftPct: 35 },
+  { index: 2, spriteId: 2, name: 'Học sinh 2', row: 'back', smLeftPct: 46, mdLeftPct: 46 },
+  { index: 3, spriteId: 4, name: 'Học sinh 3', row: 'front', smLeftPct: 57, mdLeftPct: 57 },
+  { index: 4, spriteId: 3, name: 'Học sinh 4', row: 'back', smLeftPct: 66, mdLeftPct: 68 },
+  { index: 5, spriteId: 5, name: 'Học sinh 5', row: 'front', smLeftPct: 77, mdLeftPct: 79 },
+  { index: 6, spriteId: 6, name: 'Học sinh 6', row: 'back', smLeftPct: 85, mdLeftPct: 89 },
 ];
 
 const STAGE3_ANIMATIONS = `
@@ -504,7 +505,7 @@ export function Stage3Classroom({
         {STUDENT_SLOTS.map((student) => {
           const isAsking = activeAskingStudent === student.index;
           const isRaised = isAsking || isUnisonPhase;
-          const spriteSrc = `/workart/props/stage3-student-${student.index}-${
+          const spriteSrc = `/workart/props/stage3-student-${student.spriteId}-${
             isRaised ? 'raise' : 'sit'
           }.webp`;
           const activeQuestion =
