@@ -2,6 +2,8 @@
  * Web Audio API sound synthesizer (SFX) & HTML5 MP3 background music engine (/media/bgmusic.mp3).
  */
 
+import type { GenderRole } from '../types/newspaper';
+
 type WebAudioWindow = Window & {
   webkitAudioContext?: typeof AudioContext;
 };
@@ -20,6 +22,7 @@ export interface SoundDebugState {
   starPlaying: boolean;
   starCurrentTime: number;
   starHarvestZoneActive: boolean;
+  classroomVoicePlaying: boolean;
 }
 
 type SoundDebugWindow = Window & {
@@ -37,6 +40,12 @@ class SoundEngine {
   private bgmDucked = false;
   private unlockBound = false;
   private bgmListeners = new Set<(playing: boolean) => void>();
+
+  private voiceCache = new Map<string, HTMLAudioElement>();
+  private activeVoices = new Set<HTMLAudioElement>();
+  private unisonTimerId: number | null = null;
+  private pendingVoiceAction: (() => void) | null = null;
+  private voiceUnlockBound = false;
 
   private getContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -110,6 +119,9 @@ class SoundEngine {
 
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
+    if (!enabled) {
+      this.stopClassroomVoice();
+    }
   }
 
   isEnabled(): boolean {
@@ -433,7 +445,138 @@ class SoundEngine {
       starPlaying: Boolean(this.starAudio && !this.starAudio.paused && !this.starAudio.ended),
       starCurrentTime: this.starAudio?.currentTime ?? 0,
       starHarvestZoneActive: this.starHarvestZoneActive,
+      classroomVoicePlaying: Array.from(this.activeVoices).some(
+        (audio) => !audio.paused && !audio.ended
+      ),
     };
+  }
+
+  private getOrCreateVoiceAudio(src: string): HTMLAudioElement | null {
+    if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+
+    let audio = this.voiceCache.get(src) ?? null;
+    if (!audio) {
+      audio = new Audio(src);
+      audio.preload = 'auto';
+      const created = audio;
+      created.addEventListener('ended', () => {
+        this.activeVoices.delete(created);
+      });
+      created.addEventListener('error', () => {
+        this.activeVoices.delete(created);
+      });
+      this.voiceCache.set(src, created);
+    }
+    return audio;
+  }
+
+  private handleVoiceUnlockEvent = (): void => {
+    this.unbindVoiceUnlockListeners();
+    const action = this.pendingVoiceAction;
+    this.pendingVoiceAction = null;
+    if (this.enabled && action) {
+      action();
+    }
+  };
+
+  private bindVoiceUnlockListeners(): void {
+    if (this.voiceUnlockBound || typeof window === 'undefined') return;
+    this.voiceUnlockBound = true;
+    window.addEventListener('pointerdown', this.handleVoiceUnlockEvent, true);
+    window.addEventListener('keydown', this.handleVoiceUnlockEvent, true);
+    window.addEventListener('touchstart', this.handleVoiceUnlockEvent, true);
+  }
+
+  private unbindVoiceUnlockListeners(): void {
+    if (!this.voiceUnlockBound || typeof window === 'undefined') return;
+    this.voiceUnlockBound = false;
+    window.removeEventListener('pointerdown', this.handleVoiceUnlockEvent, true);
+    window.removeEventListener('keydown', this.handleVoiceUnlockEvent, true);
+    window.removeEventListener('touchstart', this.handleVoiceUnlockEvent, true);
+  }
+
+  preloadClassroomVoices(gender: GenderRole): void {
+    const sources = [
+      `/media/voices/stage3-${gender}-student-1.mp3`,
+      `/media/voices/stage3-${gender}-student-2.mp3`,
+      `/media/voices/stage3-${gender}-student-3.mp3`,
+      `/media/voices/stage3-${gender}-student-4.mp3`,
+      `/media/voices/stage3-teacher-${gender}.mp3`,
+      '/media/voices/stage3-unison-girl.mp3',
+      '/media/voices/stage3-unison-boy.mp3',
+    ];
+    sources.forEach((src) => {
+      this.getOrCreateVoiceAudio(src);
+    });
+  }
+
+  stopClassroomVoice(): void {
+    if (this.unisonTimerId !== null && typeof window !== 'undefined') {
+      window.clearTimeout(this.unisonTimerId);
+      this.unisonTimerId = null;
+    }
+    this.pendingVoiceAction = null;
+    this.unbindVoiceUnlockListeners();
+
+    this.activeVoices.forEach((audio) => {
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+      } catch {
+        // Ignore pause/seek errors on uninitialized audio elements
+      }
+    });
+    this.activeVoices.clear();
+  }
+
+  private startSingleVoice(src: string, volume: number, onBlockedRetry?: () => void): void {
+    const audio = this.getOrCreateVoiceAudio(src);
+    if (!audio) return;
+
+    try {
+      audio.pause();
+      audio.currentTime = 0;
+    } catch {
+      // Ignore reset errors before playback
+    }
+    audio.volume = Math.max(0, Math.min(1, volume));
+    this.activeVoices.add(audio);
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      void playPromise.catch(() => {
+        this.activeVoices.delete(audio);
+        if (this.enabled && onBlockedRetry) {
+          this.pendingVoiceAction = onBlockedRetry;
+          this.bindVoiceUnlockListeners();
+        }
+      });
+    }
+  }
+
+  playClassroomVoice(src: string, volume = 1.0): void {
+    if (!this.enabled) return;
+    this.stopClassroomVoice();
+    this.startSingleVoice(src, volume, () => {
+      this.playClassroomVoice(src, volume);
+    });
+  }
+
+  playClassroomUnison(): void {
+    if (!this.enabled) return;
+    this.stopClassroomVoice();
+    this.startSingleVoice('/media/voices/stage3-unison-girl.mp3', 0.95, () => {
+      this.playClassroomUnison();
+    });
+    if (typeof window !== 'undefined') {
+      this.unisonTimerId = window.setTimeout(() => {
+        this.unisonTimerId = null;
+        if (!this.enabled) return;
+        this.startSingleVoice('/media/voices/stage3-unison-boy.mp3', 0.95, () => {
+          this.playClassroomUnison();
+        });
+      }, 35);
+    }
   }
 
   subscribeBgmState(listener: (playing: boolean) => void): () => void {

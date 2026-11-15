@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -119,6 +119,62 @@ export function Stage3Classroom({
   const isQrGlowPhase = !isUnisonPhase && u >= 0.68;
   const isTeacherPromptPhase = isQrGlowPhase && !showGalleryPanel;
 
+  const activeVoiceCue: string | null = !isActiveStage
+    ? null
+    : isUnisonPhase
+      ? 'unison'
+      : isTeacherPromptPhase
+        ? `teacher:${gender}`
+        : activeAskingStudent !== null
+          ? `student:${gender}:${activeAskingStudent}`
+          : null;
+
+  const lastVoiceCueRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    soundEngine.preloadClassroomVoices(gender);
+  }, [gender]);
+
+  useEffect(() => {
+    if (!isActiveStage || !soundEnabled) {
+      lastVoiceCueRef.current = null;
+      soundEngine.stopClassroomVoice();
+      return;
+    }
+
+    if (activeVoiceCue === lastVoiceCueRef.current) return;
+    lastVoiceCueRef.current = activeVoiceCue;
+
+    if (activeVoiceCue === null) {
+      if (u < 0.12) {
+        soundEngine.stopClassroomVoice();
+      }
+      return;
+    }
+
+    if (activeVoiceCue === 'unison') {
+      soundEngine.playClassroomUnison();
+      return;
+    }
+
+    if (activeVoiceCue.startsWith('teacher:')) {
+      soundEngine.playClassroomVoice(`/media/voices/stage3-teacher-${gender}.mp3`);
+      return;
+    }
+
+    if (activeAskingStudent !== null) {
+      soundEngine.playClassroomVoice(
+        `/media/voices/stage3-${gender}-student-${activeAskingStudent}.mp3`
+      );
+    }
+  }, [activeVoiceCue, activeAskingStudent, gender, isActiveStage, soundEnabled, u]);
+
+  useEffect(() => {
+    return () => {
+      soundEngine.stopClassroomVoice();
+    };
+  }, []);
+
   // Reset trạng thái slide & đóng gallery nếu người dùng tua lùi hoặc rời chặng
   useEffect(() => {
     if (!isActiveStage || u < 0.68) {
@@ -135,12 +191,12 @@ export function Stage3Classroom({
     };
   }, [slideIndex, showGalleryPanel, onInlineVideoPlayingChange]);
 
-  // Chuyển cảnh tự động sau 2.2s khi lớp đồng thanh "Năm sau học tiếp nha Thầy/Cô!"
+  // Chuyển cảnh tự động sau 2.8s khi lớp đồng thanh "Năm sau học tiếp nha Thầy/Cô!"
   useEffect(() => {
     if (!isUnisonPhase || !isActiveStage) return;
     const timer = window.setTimeout(() => {
       onAdvanceNextStage();
-    }, 2200);
+    }, 2800);
     return () => {
       window.clearTimeout(timer);
     };
@@ -321,7 +377,10 @@ export function Stage3Classroom({
                   controls
                   playsInline
                   preload="metadata"
-                  onPlay={() => onInlineVideoPlayingChange?.(true)}
+                  onPlay={() => {
+                    soundEngine.stopClassroomVoice();
+                    onInlineVideoPlayingChange?.(true);
+                  }}
                   onPause={() => onInlineVideoPlayingChange?.(false)}
                   onEnded={() => onInlineVideoPlayingChange?.(false)}
                   className="w-full h-full object-contain bg-slate-950"
