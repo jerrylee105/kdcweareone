@@ -1,5 +1,6 @@
 """Generate KDC/KDI hot air balloons with official logos and navy-shirt KDI teacher sprites."""
 
+from collections import deque
 from pathlib import Path
 import shutil
 import numpy as np
@@ -71,7 +72,7 @@ def ensure_raw_balloon_backup() -> Path:
 
 
 def load_clean_balloon_arrays() -> tuple[np.ndarray, np.ndarray]:
-    """Load the raw KDC balloon RGBA arrays with the legacy yellow WiFi icon cleanly painted over."""
+    """Load the raw KDC balloon RGBA arrays with the legacy yellow WiFi icon painted over and trapped cable-bay white removed."""
     raw_path = ensure_raw_balloon_backup()
     balloon = Image.open(raw_path).convert("RGBA")
     arr = np.array(balloon)
@@ -87,7 +88,61 @@ def load_clean_balloon_arrays() -> tuple[np.ndarray, np.ndarray]:
     fill_row = rgb[80:81, :, :].repeat(h_img, axis=0)
     yellow_arc = wifi_roi & (rgb[..., 0] > 180) & (rgb[..., 1] > 142) & (rgb[..., 2] < 145)
     rgb_clean = np.where(yellow_arc[..., None], fill_row, rgb)
-    return rgb_clean, alpha
+
+    rgb_f = rgb_clean.astype(np.float32)
+    alpha_clean = alpha.copy()
+    lum = 0.299 * rgb_f[..., 0] + 0.587 * rgb_f[..., 1] + 0.114 * rgb_f[..., 2]
+
+    # Stop at transparent pixels, dark cable ink (lum < 135), or warm yellow burner flame ((R - B) > 26 in y >= 268)
+    stoppable = (
+        (alpha_clean < 10)
+        | (lum < 135.0)
+        | ((ys >= 268) & ((rgb_f[..., 0] - rgb_f[..., 2]) > 26.0))
+    )
+    fillable = (~stoppable) & (ys >= 205) & (ys <= 314)
+
+    visited = np.zeros((h_img, w_img), dtype=bool)
+    seeds = [(280, 75), (280, 160), (285, 105), (285, 140), (235, 62), (235, 184)]
+    queue = deque()
+    for sy, sx in seeds:
+        if fillable[sy, sx]:
+            visited[sy, sx] = True
+            queue.append((sy, sx))
+
+    while queue:
+        cy, cx = queue.popleft()
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            ny, nx = cy + dy, cx + dx
+            if 0 <= ny < h_img and 0 <= nx < w_img and not visited[ny, nx] and fillable[ny, nx]:
+                visited[ny, nx] = True
+                queue.append((ny, nx))
+
+    alpha_clean[visited] = 0
+
+    # Decontaminate 1px anti-aliased fringe adjacent to flooded white pockets
+    padded = np.pad(visited, 1, mode="constant", constant_values=False)
+    neighbor_visited = (
+        padded[:-2, :-2] | padded[:-2, 1:-1] | padded[:-2, 2:]
+        | padded[1:-1, :-2] | padded[1:-1, 2:]
+        | padded[2:, :-2] | padded[2:, 1:-1] | padded[2:, 2:]
+    )
+    fringe = (~visited) & neighbor_visited & (alpha_clean > 0) & (ys >= 210) & (ys <= 313)
+
+    # Dark cable/rim fringe pixels blended with white
+    cable_fringe = fringe & ((rgb_f[..., 0] - rgb_f[..., 2]) <= 26.0) & (lum > 55.0)
+    cable_alpha = np.clip((255.0 - lum) / (255.0 - 38.0), 0.0, 1.0)
+    alpha_clean[cable_fringe] = np.round(cable_alpha[cable_fringe] * 255.0).astype(np.uint8)
+    rgb_clean[cable_fringe] = np.array([28, 39, 56], dtype=np.uint8)
+
+    # Warm burner flame fringe pixels blended with white
+    flame_fringe = fringe & (ys >= 268) & ((rgb_f[..., 0] - rgb_f[..., 2]) > 26.0)
+    flame_alpha = np.clip((252.0 - rgb_f[..., 2]) / (252.0 - 125.0), 0.12, 1.0)
+    alpha_clean[flame_fringe] = np.round(flame_alpha[flame_fringe] * 255.0).astype(np.uint8)
+    for ch in range(3):
+        unprem = (rgb_f[..., ch] - (1.0 - flame_alpha) * 255.0) / np.maximum(flame_alpha, 0.12)
+        rgb_clean[flame_fringe, ch] = np.clip(np.round(unprem[flame_fringe]), 0, 255).astype(np.uint8)
+
+    return rgb_clean, alpha_clean
 
 
 def overlay_logo_badge(result: Image.Image, logo_path: Path) -> Image.Image:

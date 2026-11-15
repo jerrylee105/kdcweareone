@@ -37,6 +37,10 @@ const STAGE5_STYLES = `
   0% { opacity: 0; transform: translate3d(-50%, 18px, 0) scale(0.9); }
   100% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
 }
+@keyframes kdcMidCloudDrift {
+  0%, 100% { transform: translate3d(-10px, 0, 0); }
+  50% { transform: translate3d(10px, -4px, 0); }
+}
 .kdc-balloon-bob {
   animation: kdcBalloonFloat 3.6s ease-in-out infinite;
   will-change: transform;
@@ -50,37 +54,49 @@ const STAGE5_STYLES = `
 .kdc-finale-tag-in {
   animation: kdcFinaleTagIn 650ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
 }
+.kdc-mid-cloud {
+  animation: kdcMidCloudDrift 7s ease-in-out infinite;
+}
 
-/* Balloon & Finale Tag responsive geometry (Layout B: Large close balloons above + large foreground Tagline banner below) */
+/* Balloon & Finale Tag responsive geometry (Layered depth: Back KDI -> Mid Cloud -> Front KDC -> 3D Ribbon overlapping baskets) */
 .stage5-balloon-kdc-idle {
   left: 8px;
   bottom: calc(74px + var(--ascent-sm, 0px));
   width: 84px;
+  transform: rotate(0deg);
 }
 .stage5-balloon-kdc-finale {
-  --finale-w: min(142px, 41vw, 24dvh);
-  left: calc(50% - var(--finale-w) - 10px);
-  bottom: clamp(216px, 30dvh, 275px);
-  width: var(--finale-w);
+  --ribbon-b: clamp(132px, 19dvh, 176px);
+  --kdc-w: min(156px, 43vw, 27dvh);
+  left: calc(50% - var(--kdc-w) - 2px);
+  bottom: calc(var(--ribbon-b) + 68px);
+  width: var(--kdc-w);
+  transform: rotate(1.8deg);
 }
 .stage5-balloon-kdi-idle {
-  right: -150px;
-  bottom: clamp(216px, 30dvh, 275px);
+  --ribbon-b: clamp(132px, 19dvh, 176px);
+  right: -160px;
+  bottom: calc(var(--ribbon-b) + 78px);
   width: 142px;
   opacity: 0;
+  transform: rotate(0deg);
 }
 .stage5-balloon-kdi-finale {
-  --finale-w: min(142px, 41vw, 24dvh);
-  right: calc(50% - var(--finale-w) - 10px);
-  bottom: clamp(216px, 30dvh, 275px);
-  width: var(--finale-w);
+  --ribbon-b: clamp(132px, 19dvh, 176px);
+  --kdc-w: min(156px, 43vw, 27dvh);
+  --kdi-w: calc(var(--kdc-w) * 0.91);
+  right: calc(50% - var(--kdi-w) - 6px);
+  bottom: calc(var(--ribbon-b) + 78px);
+  width: var(--kdi-w);
   opacity: 1;
+  transform: rotate(-2.2deg);
 }
 .stage5-finale-tag {
-  bottom: clamp(92px, 13.5dvh, 124px);
+  --ribbon-b: clamp(132px, 19dvh, 176px);
+  bottom: var(--ribbon-b);
   left: 50%;
   transform: translate3d(-50%, 0, 0);
-  width: min(344px, calc(100vw - 24px));
+  width: min(276px, calc(100vw - 92px));
 }
 
 @media (min-width: 640px) {
@@ -88,29 +104,38 @@ const STAGE5_STYLES = `
     left: 18px;
     bottom: calc(98px + var(--ascent-lg, 0px));
     width: 138px;
+    transform: rotate(0deg);
   }
   .stage5-balloon-kdc-finale {
-    --finale-w: min(232px, 33dvh);
-    left: calc(50% - var(--finale-w) - 20px);
-    bottom: clamp(240px, 30dvh, 282px);
-    width: var(--finale-w);
+    --ribbon-b: clamp(124px, 16.5dvh, 176px);
+    --kdc-w: min(248px, 35dvh);
+    left: calc(50% - var(--kdc-w) - 6px);
+    bottom: calc(var(--ribbon-b) + 80px);
+    width: var(--kdc-w);
+    transform: rotate(1.8deg);
   }
   .stage5-balloon-kdi-idle {
+    --ribbon-b: clamp(124px, 16.5dvh, 176px);
     right: -260px;
-    bottom: clamp(240px, 30dvh, 282px);
-    width: 232px;
+    bottom: calc(var(--ribbon-b) + 94px);
+    width: 226px;
     opacity: 0;
+    transform: rotate(0deg);
   }
   .stage5-balloon-kdi-finale {
-    --finale-w: min(232px, 33dvh);
-    right: calc(50% - var(--finale-w) - 20px);
-    bottom: clamp(240px, 30dvh, 282px);
-    width: var(--finale-w);
+    --ribbon-b: clamp(124px, 16.5dvh, 176px);
+    --kdc-w: min(248px, 35dvh);
+    --kdi-w: calc(var(--kdc-w) * 0.91);
+    right: calc(50% - var(--kdi-w) - 10px);
+    bottom: calc(var(--ribbon-b) + 94px);
+    width: var(--kdi-w);
     opacity: 1;
+    transform: rotate(-2.2deg);
   }
   .stage5-finale-tag {
-    bottom: clamp(96px, 11.5dvh, 116px);
-    width: min(500px, calc(100vw - 48px));
+    --ribbon-b: clamp(124px, 16.5dvh, 176px);
+    bottom: var(--ribbon-b);
+    width: min(430px, calc(100vw - 140px));
   }
 }
 
@@ -119,29 +144,38 @@ const STAGE5_STYLES = `
     left: 22px;
     bottom: calc(102px + var(--ascent-lg, 0px));
     width: 158px;
+    transform: rotate(0deg);
   }
   .stage5-balloon-kdc-finale {
-    --finale-w: min(300px, 36.5dvh);
-    left: calc(50% - var(--finale-w) - 28px);
-    bottom: clamp(210px, 27.5dvh, 270px);
-    width: var(--finale-w);
+    --ribbon-b: clamp(110px, 16.5dvh, 185px);
+    --kdc-w: min(324px, 38dvh);
+    left: calc(50% - var(--kdc-w) - 6px);
+    bottom: calc(var(--ribbon-b) + 86px);
+    width: var(--kdc-w);
+    transform: rotate(1.8deg);
   }
   .stage5-balloon-kdi-idle {
+    --ribbon-b: clamp(110px, 16.5dvh, 185px);
     right: -320px;
-    bottom: clamp(210px, 27.5dvh, 270px);
-    width: 300px;
+    bottom: calc(var(--ribbon-b) + 102px);
+    width: 295px;
     opacity: 0;
+    transform: rotate(0deg);
   }
   .stage5-balloon-kdi-finale {
-    --finale-w: min(300px, 36.5dvh);
-    right: calc(50% - var(--finale-w) - 28px);
-    bottom: clamp(210px, 27.5dvh, 270px);
-    width: var(--finale-w);
+    --ribbon-b: clamp(110px, 16.5dvh, 185px);
+    --kdc-w: min(324px, 38dvh);
+    --kdi-w: calc(var(--kdc-w) * 0.91);
+    right: calc(50% - var(--kdi-w) - 12px);
+    bottom: calc(var(--ribbon-b) + 102px);
+    width: var(--kdi-w);
     opacity: 1;
+    transform: rotate(-2.2deg);
   }
   .stage5-finale-tag {
-    bottom: clamp(54px, 7.2dvh, 76px);
-    width: min(580px, calc(100vw - 280px));
+    --ribbon-b: clamp(110px, 16.5dvh, 185px);
+    bottom: var(--ribbon-b);
+    width: min(520px, calc(100vw - 380px));
   }
 }
 
@@ -149,7 +183,8 @@ const STAGE5_STYLES = `
   .kdc-balloon-bob,
   .kdc-card-popup,
   .kdc-hand-nudge,
-  .kdc-finale-tag-in {
+  .kdc-finale-tag-in,
+  .kdc-mid-cloud {
     animation: none !important;
   }
 }
@@ -165,7 +200,9 @@ function HotAirBalloonRider({
   facing: 'right' | 'left';
 }) {
   const balloonSrc =
-    brand === 'kdc' ? '/workart/props/kdc-balloon.webp' : '/workart/props/kdi-balloon.webp';
+    brand === 'kdc'
+      ? '/workart/props/kdc-balloon.webp?v=2'
+      : '/workart/props/kdi-balloon.webp?v=2';
   const balloonAlt =
     brand === 'kdc' ? 'Khinh khí cầu Sóng Cam KDC' : 'Khinh khí cầu Xanh Dương KDI Education';
   const teacherSrc = `/workart/char/${gender}-${brand}.webp`;
@@ -179,12 +216,23 @@ function HotAirBalloonRider({
         : 'Cô giáo áo xanh dương KDI Education';
 
   return (
-    <div className="kdc-balloon-bob relative w-full aspect-[247/380]">
+    <div
+      className="kdc-balloon-bob relative w-full aspect-[247/380]"
+      style={
+        brand === 'kdi'
+          ? { animationDelay: '-1.8s', animationDuration: '4.1s' }
+          : undefined
+      }
+    >
       <img
         src={balloonSrc}
         alt={balloonAlt}
         decoding="async"
-        className="relative z-10 w-full h-full object-contain drop-shadow-[0_12px_18px_rgba(15,23,42,0.38)]"
+        className={`relative z-10 w-full h-full object-contain ${
+          brand === 'kdc'
+            ? 'drop-shadow-[0_18px_26px_rgba(15,23,42,0.45)]'
+            : 'drop-shadow-[0_12px_18px_rgba(15,23,42,0.34)]'
+        }`}
       />
 
       {/* Teacher visibly seated inside the upper wicker basket opening */}
@@ -205,6 +253,54 @@ function HotAirBalloonRider({
         className="absolute bottom-[13.5%] left-1/2 -translate-x-1/2 z-30 w-[39%] h-[4.5%] bg-[#C87D3B] border-2 border-[#451A03] rounded-b-sm shadow-sm"
       />
     </div>
+  );
+}
+
+function RibbonSwallowtailWing({ side }: { side: 'left' | 'right' }) {
+  const gradId = side === 'left' ? 'kdcRibbonWingL' : 'kdcRibbonWingR';
+  return (
+    <svg
+      viewBox="0 0 90 90"
+      aria-hidden="true"
+      className={`pointer-events-none select-none absolute -z-10 w-[63px] h-[63px] -bottom-[15px] sm:w-[78px] sm:h-[78px] sm:-bottom-[19px] lg:w-[92px] lg:h-[92px] lg:-bottom-[22.5px] drop-shadow-[0_8px_14px_rgba(15,23,42,0.35)] ${
+        side === 'left'
+          ? '-left-[40px] sm:-left-[50px] lg:-left-[59px]'
+          : '-right-[40px] sm:-right-[50px] lg:-right-[59px] -scale-x-100'
+      }`}
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FB923C" />
+          <stop offset="45%" stopColor="#F4702F" />
+          <stop offset="100%" stopColor="#DC2626" />
+        </linearGradient>
+      </defs>
+      {/* Swallowtail Ribbon Wing */}
+      <path
+        d="M 4 14 L 88 14 L 88 86 L 4 86 L 24 50 Z"
+        fill={`url(#${gradId})`}
+        stroke="#0F172A"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+      {/* Subtle inner ribbon stitch highlight */}
+      <path
+        d="M 11 20 L 58 20 M 11 80 L 78 80"
+        fill="none"
+        stroke="#FDE68A"
+        strokeWidth="1.4"
+        strokeDasharray="4 3"
+        opacity="0.65"
+      />
+      {/* 3D Dark Fold Underside Triangle right under the main banner corner */}
+      <path
+        d="M 58 67 L 88 67 L 88 86 Z"
+        fill="#7C2D12"
+        stroke="#0F172A"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
@@ -381,11 +477,37 @@ export function Stage5SkyTribute({
           }`}
         />
 
-        {/* KDC Orange Balloon (left -> center-left on finale) */}
+        {/* Warm Sunset Glow behind the two balloons (Layer 1) */}
+        <div
+          aria-hidden="true"
+          className={`absolute left-1/2 top-[39%] -translate-x-1/2 -translate-y-1/2 z-[8] w-[340px] h-[340px] sm:w-[620px] sm:h-[520px] rounded-full bg-[radial-gradient(circle,rgba(254,215,170,0.42)_0%,rgba(251,146,60,0.16)_46%,transparent_72%)] blur-xl transition-opacity duration-1000 ${
+            isFinale ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+
+        {/* KDI Blue Balloon — Back Layer (higher & slightly smaller for depth) */}
+        <div
+          data-stage5-balloon-kdi="true"
+          className={`absolute z-[12] transition-all duration-[1200ms] ease-out ${
+            isFinale ? 'stage5-balloon-kdi-finale' : 'stage5-balloon-kdi-idle'
+          }`}
+        >
+          <HotAirBalloonRider brand="kdi" gender={kdiGender} facing="left" />
+        </div>
+
+        {/* Midground Sunset Cloud Veil separating back KDI and front KDC balloons */}
+        <div
+          aria-hidden="true"
+          className={`kdc-mid-cloud absolute left-1/2 bottom-[34%] -translate-x-1/2 z-[16] w-[320px] sm:w-[680px] h-[54px] sm:h-[86px] rounded-full bg-gradient-to-r from-transparent via-[#FED7AA]/30 to-transparent blur-md transition-opacity duration-1000 ${
+            isFinale ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+
+        {/* KDC Orange Balloon — Front Layer (slightly larger & lower for foreground depth) */}
         <div
           data-stage5-balloon-kdc="true"
-          className={`absolute z-10 transition-all duration-[1200ms] ease-out ${
-            isFinale ? 'stage5-balloon-kdc-finale' : 'stage5-balloon-kdc-idle'
+          className={`absolute transition-all duration-[1200ms] ease-out ${
+            isFinale ? 'z-[20] stage5-balloon-kdc-finale' : 'z-10 stage5-balloon-kdc-idle'
           }`}
           style={
             {
@@ -397,40 +519,45 @@ export function Stage5SkyTribute({
           <HotAirBalloonRider brand="kdc" gender={gender} facing="right" />
         </div>
 
-        {/* KDI Blue Balloon with KDI logo & blue-shirt teacher (enters from right -> center-right on finale) */}
-        <div
-          data-stage5-balloon-kdi="true"
-          className={`absolute z-10 transition-all duration-[1200ms] ease-out ${
-            isFinale ? 'stage5-balloon-kdi-finale' : 'stage5-balloon-kdi-idle'
-          }`}
-        >
-          <HotAirBalloonRider brand="kdi" gender={kdiGender} facing="left" />
-        </div>
-
-        {/* Finale Foreground Tagline Banner below the two large centered balloons */}
+        {/* Finale 3D Swallowtail Ribbon Banner (Tone 1) overlapping bottom of both baskets */}
         {isFinale && (
           <div
             data-stage5-finale-tag="true"
-            className="kdc-finale-tag-in stage5-finale-tag absolute z-20 rounded-2xl sm:rounded-3xl border-[3px] border-slate-900 bg-gradient-to-b from-[#FFFDF9]/97 via-[#FFF7ED]/97 to-[#EFF6FF]/97 px-4 py-3 sm:px-7 sm:py-4 lg:px-9 lg:py-5 text-center shadow-[0_16px_38px_rgba(15,23,42,0.45),0_6px_0_#0F172A] backdrop-blur-md"
+            className="kdc-finale-tag-in stage5-finale-tag absolute z-30"
           >
-            <div className="mb-1 sm:mb-1.5 flex items-center justify-center gap-2 sm:gap-2.5">
-              <span className="inline-block h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-[#F4702F] border border-slate-900" />
-              <Sparkles
-                className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5 text-amber-500 shrink-0"
-                aria-hidden="true"
-              />
-              <span className="inline-block h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-[#134E9B] border border-slate-900" />
-            </div>
+            <RibbonSwallowtailWing side="left" />
+            <RibbonSwallowtailWing side="right" />
 
-            <p className="text-[13.5px] sm:text-xl lg:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug whitespace-nowrap">
-              Hết một “kỳ hạn” - Vạn dặm “kỳ tích”
-              <span className="sr-only"> - </span>
-            </p>
-            <p className="mt-1 sm:mt-1.5">
-              <span className="inline-block text-[26px] sm:text-4xl lg:text-[46px] font-black tracking-wider bg-gradient-to-r from-[#F4702F] from-32% via-[#EA580C] via-48% to-[#134E9B] to-68% bg-clip-text text-transparent drop-shadow-[0_2px_0_rgba(15,23,42,0.1)] leading-[1.08]">
-                WE ARE ONE
-              </span>
-            </p>
+            <div className="relative z-20 rounded-t-xl rounded-b-[4px] border-[3px] border-[#0F172A] bg-gradient-to-b from-[#FFFDF9] via-[#FFF8EE] to-[#FFEDD5] px-3 py-2.5 sm:px-6 sm:py-3.5 lg:px-8 lg:py-4 text-center shadow-[0_-6px_18px_rgba(15,23,42,0.22),0_16px_32px_rgba(15,23,42,0.45),0_4px_0_#0F172A]">
+              {/* Đường chỉ viền trang trí trên & dưới mặt ruy-băng */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-2.5 top-1.5 border-t border-dashed border-[#F4702F]/45"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-2.5 bottom-1.5 border-b border-dashed border-[#134E9B]/35"
+              />
+
+              <div className="mb-0.5 sm:mb-1 flex items-center justify-center gap-2 sm:gap-2.5">
+                <span className="inline-block h-2 w-2 sm:h-3 sm:w-3 rounded-full bg-[#F4702F] border border-slate-900" />
+                <Sparkles
+                  className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="inline-block h-2 w-2 sm:h-3 sm:w-3 rounded-full bg-[#134E9B] border border-slate-900" />
+              </div>
+
+              <p className="text-[11.5px] sm:text-[18px] lg:text-[22px] font-extrabold text-slate-900 tracking-tight leading-snug whitespace-nowrap">
+                Hết một “kỳ hạn” - Vạn dặm “kỳ tích”
+                <span className="sr-only"> - </span>
+              </p>
+              <p className="mt-0.5 sm:mt-1">
+                <span className="inline-block text-[24px] sm:text-[36px] lg:text-[44px] font-black tracking-wider bg-gradient-to-r from-[#F4702F] from-32% via-[#EA580C] via-48% to-[#134E9B] to-68% bg-clip-text text-transparent drop-shadow-[0_2px_0_rgba(15,23,42,0.1)] leading-[1.08]">
+                  WE ARE ONE
+                </span>
+              </p>
+            </div>
           </div>
         )}
       </div>
